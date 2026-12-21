@@ -1,0 +1,65 @@
+Sound used in this promo
+========================
+
+There is one source of sound in the finished video.
+
+The screen recording contributes none of it. Medical makes no sound, and
+nothing else was playing while it was recorded: `volumedetect` across the whole
+94 seconds reports a mean and a peak of -91 dB, which is digital silence. Its
+audio track is muted in src/components/ScreenClip.tsx and never reaches the
+mix. So everything audible in the video is the one track below, and nothing in
+the video is anyone else's material being shown incidentally.
+
+
+The music bed
+-------------
+
+Track      Documentary Ambient
+Artist     AvelineMusic
+Source     https://pixabay.com/music/ambient-documentary-ambient-608138/
+File       public/music/documentary-ambient.mp3  (5388288 bytes, MP3 256 kbps,
+           48 kHz, 2:48)
+Downloaded 19 October 2026
+
+Licence    Pixabay Content License
+           https://pixabay.com/service/license-summary/
+
+What that licence grants (as published on the page above):
+
+  - Content may be used for free.
+  - Attribution is not required, though credit is appreciated.
+  - Content may be modified or adapted into new works.
+
+What it forbids, and why none of it applies here:
+
+  - Selling or distributing the content on a standalone basis, meaning the
+    file on its own with no creative work added. Here it is one layer of an
+    edited video, not a file being resold.
+  - Use of recognisable trademarks, logos or brands for commercial purposes;
+    use as a trademark, business name or service mark; printing on
+    merchandise for sale; and any misleading, deceptive or illegal use.
+    None of these apply.
+
+
+Two notes from the track's own page
+-----------------------------------
+
+**It is marked "Content ID Registered."** That has no bearing on an Upwork
+portfolio entry, which is not scanned. If this video is ever posted to YouTube
+or anywhere else with content matching, expect a claim notice and clear it with
+the licence above — the Pixabay Content License is what grants the use, and a
+Content ID registration does not override it.
+
+**It is marked "AI generated."** Pixabay licenses it on the same terms as
+everything else on the site, so the permission to use it commercially is
+unaffected. It is recorded here because it is the sort of thing a client may
+ask about, and because the answer should not have to be reconstructed later.
+
+
+Changing the music
+------------------
+
+Drop a new file into public/music/, point MUSIC_FILE in src/music.ts at it, and
+re-measure MUSIC_START — the comment in that file explains what the current
+value is lining up with. Then replace this file, because it describes what is
+actually in the mix and is worthless the moment it stops being true.
