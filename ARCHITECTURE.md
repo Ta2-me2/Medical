@@ -1,7 +1,9 @@
 # Medical — Архитектура
 
 Персональный медицинский архив для macOS. Один пользователь, локальное хранение,
-горизонт использования — десятилетия. Не EMR, не облако, не ИИ.
+горизонт использования — десятилетия. Не EMR, не облако. Своей нейросети нет:
+с 2.0 архив читают Claude и другие клиенты на этом же Mac через местный сервер MCP
+(§2а, DECISIONS п. 3 и 11).
 
 ---
 
@@ -21,8 +23,10 @@
 │   └── 2004/
 │       └── 3f2a…d1-blood-test.pdf  ← оригинал, read-only, никогда не меняется
 ├── Snapshots/
-│   ├── archive-2026-08-07-1943.json  ← версии на случай ошибки
-│   └── archive-2026-07-31-1102.json
+│   ├── archive-2026-08-07-1943.json  ← версии на случай ошибки (последние 40)
+│   ├── archive-2026-07-31-1102.json
+│   ├── format-2-before-upgrade-….json ← файл до перевода в формат 3, не удаляется
+│   └── format-3-before-upgrade-….json ← файл до перевода в формат 4, не удаляется
 └── Library.json                    ← версия схемы, UUID архива, дата создания
 ```
 
@@ -43,6 +47,12 @@ Documents принадлежит человеку, а не программе. �
 выкачаны из iCloud, переезд откладывается до следующего запуска — переносить
 placeholder'ы значит перенести заглушки и потерять содержимое.
 
+Переменная окружения `MEDICAL_LIBRARY` открывает на один запуск другую папку
+вместо сохранённой в настройках (`ArchiveLocation.override`). Такой запуск не
+пишет `libraryFolderPath`, не переносит и не переименовывает папки в
+Application Support, а папкой библиотек считает ту, где лежит названная
+(DECISIONS п. 9). Нужна для опытов на копии настоящей библиотеки.
+
 **Почему JSON, а не база данных:**
 
 За всю жизнь у человека набирается порядка 1–3 тысяч медицинских событий.
@@ -57,10 +67,10 @@ placeholder'ы значит перенести заглушки и потеря�
   Найти анализ 2011 года можно просто через Finder.
 
 Если архив когда-нибудь вырастет до масштаба, где линейный поиск станет заметен,
-за протоколом `ArchiveStore` появится второй бэкенд с индексом. Ни один экран
+за протоколом `ArchivePersistence` появится второй бэкенд с индексом. Ни один экран
 об этом не узнает.
 
-Целостность: у каждого документа хранится SHA-256. Команда `Verify Archive Integrity`
+Целостность: у каждого документа хранится SHA-256. Команда `Verify Originals`
 проверяет, что ни один оригинал не подменён и не потерян.
 
 ---
@@ -71,25 +81,166 @@ placeholder'ы значит перенести заглушки и потеря�
 Views (SwiftUI)      → только отображение, ничего не знают о хранилище
    ↓ @Observable
 ViewModels           → состояние экрана, фильтры, сортировки, действия
-   ↓ protocol
-ArchiveStore         ← протокол. Views/VM ничего не знают о способе хранения
    ↓
-FileArchiveStore + FileVault + ArchiveWriter (actor)
+ArchiveStore         → архив в памяти, автосохранение, очередь нейросети, входящие
+   ↓ protocol
+ArchivePersistence   ← протокол: выше него никто не знает о способе хранения
+   ↓
+FileArchivePersistence
    ↓
 Archive.json / Originals/ / Snapshots/
 ```
 
-`ArchiveStore` как протокол — это и есть «support future database expansion».
+`ArchivePersistence` как протокол — это и есть «support future database expansion».
 Заменить хранилище через 10 лет = написать одну новую реализацию протокола,
 не трогая ни один экран.
 
-Доменные модели (`MedicalEvent`, `Patient`, …) — чистые Swift-структуры, `Codable`,
+Доменные модели (`MedicalEvent`, `Person`, …) — чистые Swift-структуры, `Codable`,
 без зависимости от фреймворков. Они же — формат файла на диске. Одна модель,
 никакого маппинга между «моделью для UI» и «моделью для базы», нечему разъезжаться.
 
 ---
 
+## 2а. Сервер MCP — вход для нейросетей (с этапа 4)
+
+```
+Claude Desktop / Claude Code / …   (клиент на этом же Mac)
+   ↓ stdio, JSON-RPC по строке
+medical-mcp                         (Medical.app/Contents/MacOS/medical-mcp)
+   MCPServer  → ReadTools  → ArchiveReader (только чтение) + DocumentPages
+              → WriteTools → Archive.apply (проверка) → AssistantQueue.enqueue
+   ↓                                  ↓
+Archive.json / Originals/           Assistant/Queue/<время>-<id>.json
+   ↑                                  ↓ DispatchSource на папке / при открытии
+Medical.app: ArchiveStore.applyAssistantChanges → Archive.apply → saveNow (снимок)
+             → Assistant/Journal.jsonl, отказанные → Assistant/Failed/
+```
+
+- Отдельная цель Xcode `medical-mcp` (command line tool), код — в `MedicalMCP/`.
+  Из папки приложения в неё входят только `Model/*.swift` и
+  `Persistence/ArchiveLocation.swift` (исключения синхронизированной папки
+  в `project.pbxproj`); `Tests/run.sh` проверяет, что ни один файл модели не забыт.
+  Приложение копирует собранный сервер в `Contents/MacOS/` (фаза «Embed Server»).
+- Библиотека — как у приложения: `MEDICAL_LIBRARY`, иначе `libraryFolderPath`
+  из настроек `com.medicalid.app`, иначе место по умолчанию.
+- **Библиотеку не пишет по построению:** в цели нет `FileArchivePersistence`,
+  снимков и записи `Archive.json`. `ArchiveReader` читает `Archive.json` при каждом
+  его изменении (время и размер), формат 2 переводит в памяти декодером модели.
+  Единственное, что сервер кладёт на диск, — файлы правок в `Assistant/Queue/`
+  (`Persistence/AssistantQueue.swift`, общий с приложением). Писатель библиотеки
+  по-прежнему один — приложение.
+- Протокол — свой малый сервер без зависимостей (DECISIONS п. 11): `initialize`
+  с инструкцией об устройстве архива (`ArchiveGuide`, она же ресурс
+  `medical://guide`; весь архив одним текстом — ресурс `medical://archive`, см.
+  «File for AI Chat»), `tools/list`, `tools/call`, `resources/*`, `ping`.
+- Инструменты чтения: `list_people`, `get_summary`, `list_records`, `get_record`,
+  `search`, `list_lab_tests`, `get_lab_history`, `list_unprocessed_documents`,
+  `get_document` (страницы — JPEG до 1568 px по длинной стороне, у PDF ещё
+  текстовый слой; номера документов в нём заменяет `[number hidden]` —
+  `Model/NumberMask.swift`, этап 10). Телефоны, почта и адреса в ответы не попадают.
+- **Запись черновиков (этап 5, DECISIONS п. 12)** — через очередь в библиотеке:
+  ```
+  Assistant/Queue/      правки, по файлу на правку (сервер: скрытый файл → переименование)
+  Assistant/Failed/     отказанные и нечитаемые правки, как пришли
+  Assistant/Journal.jsonl  строка на правку: applied / refused, сообщение, источник
+  Assistant/App.json    pid и путь программы, пока приложение держит библиотеку открытой
+  ```
+  Инструменты: `create_draft`, `update_draft`, `add_lab_results`, `add_table`,
+  `attach_document`, `propose_orders` (этап 10b), `propose_translations` (этап 12;
+  тексты даёт `get_report_texts`), `mark_document_processed`, `get_change_log`. Правка —
+  `AssistantChange` (`Model/AssistantChange.swift`); правила — в
+  `Archive.apply(_:)`: новое только `draft` с источником-ассистентом, меняются
+  только черновики, удаления нет, люди не создаются и не меняются, документы
+  и страницы проверяются. Сервер проверяет правку той же функцией на
+  `Archive.json` + очереди и сразу отказывает; иначе кладёт в очередь и, если
+  приложение открыто (`App.json`, процесс жив), ждёт строку журнала до 10 с.
+- **Приложение:** `ArchiveStore` после загрузки библиотеки создаёт очередь,
+  пишет `App.json`, применяет всё, что ждало, и следит за папкой
+  (`FolderWatcher`, `DispatchSource`). Пакет правок применяется на копии
+  архива, затем одно `saveNow` (снимок перед записью); журнал и удаление файлов —
+  после записи; запись не удалась — правки откатываются и ждут. Черновик отмечен
+  «Draft» на карточке, на Сводке, в поиске и на экране записи. `App.json`
+  убирается при выходе (⌘Q, в том числе при открытом листе, Ctrl-C, `kill`, выход системы — `App/AppLifecycle`:
+  сохранить, остановить очередь, убрать отметку) и при смене библиотеки.
+  Отметку, оставшуюся после падения, сервер не считает живой (pid жив, та же
+  программа, процесс запущен не позже отметки — `proc_pidinfo`), а приложение
+  убирает при открытии (DECISIONS п. 14).
+- Сервер читает архив вместе с очередью (`ArchiveReader.archiveWithQueue`):
+  пока Medical закрыт, черновики из очереди уже видны инструментам чтения,
+  а документы, которые они цитируют, не числятся неразобранными.
+- **Подключение клиентов (этап 14, DECISIONS п. 21)** — `Services/AssistantConnection.swift`:
+  ```
+  клиент → запускатель → Medical.app/Contents/MacOS/medical-mcp
+           ~/Library/Application Support/Medical/medical-mcp   (на копии: <копия>/Assistant/medical-mcp)
+  ```
+  Запускатель — сценарий с путём к серверу; создаётся при подключении,
+  `MedicalApp.init` обновляет в нём путь, если приложение переместили. Claude Desktop
+  получает `.mcpb` (манифест и сценарий, который зовёт запускатель), ChatGPT — раздел
+  `[mcp_servers.…]` в конце `~/.codex/config.toml` (копия файла рядом), остальные —
+  команду, путь или JSON из буфера. Журнал на экране — `ArchiveStore.assistantJournal`.
+
+---
+
 ## 3. Модель данных
+
+> Формат файла — 3 с 17.12.2026 (DECISIONS п. 10): люди, черновики, языки,
+> показатели анализов; 4 с 18.12.2026 (DECISIONS п. 16): одно имя показателя.
+> Ниже — модель 1.0 с поправками форматов 3 и 4.
+
+### Формат 3 коротко
+
+- `people[]` — люди библиотеки (`Person`, бывший `Patient`), хотя бы один.
+  Первый — владелец. Окно показывает одного выбранного человека (этап 9,
+  DECISIONS п. 15): `ArchiveStore.shown` — архив, суженный `Archive.focused(on:)`
+  до его записей и документов, с ним первым, поэтому `Archive.patient` на любом
+  экране — выбранный. Правила «чьё это» (`ownerID(of:)`, `belongs(_:to:)`) —
+  в `Model/Family.swift`, ими пользуется и сервер MCP.
+- Запись: `personID`, `state` (`draft` / `confirmed`), `source` (человек или
+  нейросеть и какая), `originalLanguage`, `transcript`, `observations[]`.
+- Документ: `personIDs[]`.
+- `LabObservation` — показатель анализа: название, исходное название, значение
+  и интервал текстом, как на бланке, единицы, «вне нормы», LOINC, `panel`.
+  Экраны и отчёт показывают показатели таблицами по `panel`
+  (`ObservationTables`); сохранённая таблица с шапкой лабораторного бланка снова
+  становится показателями.
+- Файл формата 2 переводится при чтении (`Archive.upgradeToFormat3`); перед
+  этим `FileArchivePersistence` кладёт его копию в `Snapshots/`.
+- Черновики не попадают в отчёт врачу.
+
+### Формат 4 и анализы во времени (этап 10)
+
+- `Model/LabTests.swift`. `LabNames.tidied` — одно правило записи показателя:
+  единицы из имени («…, g/L») в `unit`, одна запись единицы (10⁹/L → 10^9/L,
+  μ → µ), одно имя у показателей осмотра (`VitalSign`: Pulse → Heart rate).
+  Его применяют перевод формата 3 → 4 при чтении (`Archive.upgradeToFormat4`,
+  `updatedAt` не меняется), `Archive.apply` для нейросети, вставка и уборка
+  записи (`tidy`). `MedicalEvent.liftVitalSigns` переносит строки давления,
+  пульса, веса и т. п. из таблиц «Measurement / Value / Unit» в показатели с
+  панелью «Vital signs» — при переводе и при каждом сохранении таблицы.
+- `Archive.labTests` — история каждого показателя (группировка по
+  `LabNames.key`: регистр, диакритика, пробелы), с клиникой и отметкой
+  черновика; `latestOutOfRange` — для Сводки (только проверенные).
+- Синонимы приложение не сливает само: `labDuplicates` предлагает пары по
+  сокращению в скобках и по имени без «total / serum / concentration…»;
+  сливает человек — `renameLabTest` во всех записях библиотеки (проверенных
+  тоже), `restoreLabNames` — отмена. Отклонённые подсказки — в настройках по
+  пути библиотеки.
+- `LabValue` читает числа только для графика: значения в архиве остаются
+  текстом.
+
+### Назначения и что пора (этап 10b)
+
+- `Model/CareOrders.swift`, DECISIONS п. 18. `CareOrder` лежит в записи визита
+  (`orders`), связь — в записи результата (`answers`, id назначений).
+  Состояние не хранится: `Archive.careItems` выводит его из связей, срока,
+  повтора и более новых назначений того же самого; `CarePlan` — то, что на
+  Сводке (только проверенные записи; давнее — отдельно).
+- `likelyResults` и `ordersToAnswer` только подсказывают пары, связывает
+  человек (`link`, `unlink`, `setClosure`).
+- `OrderProposal` (`Archive.proposals`) — предложение нейросети к проверенной
+  записи. `Archive.apply` его только сохраняет; запись меняет `accept` по
+  кнопке человека, `dismiss` убирает, `restore` отменяет.
+- Формат файла — по-прежнему 4: поля добавлены, старые файлы читаются.
 
 Всё вращается вокруг **Medical Event**. Дублирования данных нет: прививка,
 заметка, диагноз — всегда принадлежат событию.
@@ -121,6 +272,9 @@ struct DocumentReference {
 ```swift
 struct MedicalEvent {
     let id: UUID
+    var personID: UUID?          // формат 3: чья запись
+    var state: RecordState       // формат 3: draft | confirmed
+    var source: RecordSource     // формат 3: человек или нейросеть
     var date: DateValue          // ← см. ниже
     var endDate: DateValue?      // госпитализация, курс лечения
     var category: EventCategory
@@ -129,13 +283,19 @@ struct MedicalEvent {
     var isPinned: Bool           // держать на виду в Dashboard
     var title: String
     var summary: String
-    var translations: [LanguageCode: TranslatedText]  // ручной перевод, без ИИ
+    var translations: [LanguageCode: String]  // переводы описания
+    var originalLanguage: String?   // формат 3: язык оригинала
+    var transcript: String?         // формат 3: текст оригинала
     var doctor: Doctor?
     var facility: Facility?
     var diagnoses: [Diagnosis]      // текст + опциональный код МКБ-10
     var medications: [Medication]
     var vaccinations: [Vaccination]
-    var documentIDs: [UUID]         // ссылки в библиотеку документов
+    var attachments: [DocumentReference]  // ссылки на документы и страницы
+    var observations: [LabObservation]    // формат 3: показатели анализов
+    var tables: [ResultTable]             // остальные таблицы
+    var orders: [CareOrder]               // что назначено (этап 10b)
+    var answers: [UUID]                   // результат каких назначений
     var notes: [Note]
     var tags: [Tag]
     var createdAt, updatedAt: Date
@@ -171,6 +331,10 @@ Timeline и экспорт отображают ровно ту точность
 
 ### ResultTable — то, что читает врач
 
+> С формата 3 результаты анализов хранятся показателями (`LabObservation`),
+> а `ResultTable` — для всего остального: измерения, находки. Лабораторные
+> таблицы формата 2 переведены в показатели (DECISIONS п. 10).
+
 Скан русского бланка — доказательство, но не то, чем может пользоваться врач в
 другой стране. Рядом с ним живёт таблица, набранная владельцем по-английски:
 
@@ -189,10 +353,19 @@ struct ResultTable {
 лаборатории, возрасту и методу; догадка, напечатанная рядом с результатом крови,
 хуже отсутствия отметки.
 
+С этапа 10 (AUDIT А-001) показатели на экране Review и свободные таблицы
+правятся сеткой `SpreadsheetGrid` (`DesignSystem/Components`, `NSTableView`
+внутри SwiftUI): Tab / Return / стрелки, ⌘V блоком в ячейку под курсором
+(`MedicalEvent.pasteLabCells`, `ResultTable.paste`), Delete — строки. Сетка
+данных не хранит: каждая ячейка пишется в архив по нажатию клавиши (п. 14).
+
 Таблицы попадают в Doctor Report как настоящие таблицы PDF — с повторением
 шапки при переносе на следующую страницу.
 
 ### Inbox и DocumentStatus
+
+> С этапа 9 раздела Inbox нет: «неразобранные» — список «Not Processed» раздела
+> Documents (DECISIONS п. 15). Правила статусов ниже не изменились.
 
 Импорт заканчивается на пороге: файлы попадают в библиотеку и в Inbox, но не
 становятся медицинскими записями. Это единственный способ разобрать пачку из
@@ -219,6 +392,26 @@ Import  →  Inbox  →  Medical Record
 выписки. Они ищутся наравне со всем остальным, но в Timeline не попадают, потому
 что событиями жизни не являются. Любой из них можно вернуть в Inbox и сделать
 полноценной записью.
+
+### Входящие с iPhone (этап 11)
+
+> DECISIONS п. 17. Папка входящих — ещё один вход в тот же инбокс.
+
+- `IncomingFolder` (`Persistence/IncomingFolder.swift`, только Foundation): какая папка
+  (выбор по пути библиотеки `incomingFolder:<путь>`, `MEDICAL_INCOMING` на один запуск,
+  по умолчанию выключено) и какие файлы готовы (`Sieve`: PDF и картинки, размер и время
+  изменения совпали на двух проверках, недокачанное из iCloud — просьба скачать).
+- `ArchiveStore.takeIncoming` (`Persistence/IncomingInbox.swift`): хеш исходника →
+  копия в `Originals/` → запись → сохранение → сверка копии по SHA-256 → исходник в
+  Корзину. Дубль по хешу не добавляется. Документ — владельцу.
+- `IncomingInbox` — слежка, пока библиотека открыта: `FolderWatcher` (бывший
+  `AssistantQueueWatcher`), проверка раз в 30 с, при открытии библиотеки и при возвращении
+  в приложение (`AppLifecycle`). Состояние читает лист `IncomingSetupSheet` и баннер в
+  Documents.
+- Continuity Camera: `ImportFromDevicesCommands` + `importsItemProviders` у `RootView`;
+  запасной путь — `validRequestor`/`readSelection` у делегата приложения (`Toggle` в окне
+  выключает путь SwiftUI). Страницы → временные файлы (`DeviceImport`) → обычный импорт
+  Documents для выбранного человека.
 
 ### Удаление
 
@@ -254,7 +447,8 @@ struct StoredDocument {
     let kind: DocumentKind         // pdf | image | scan
     let pageCount: Int?
     let importedAt: Date
-    var eventID: UUID?
+    var isArchived: Bool
+    var personIDs: [UUID]          // формат 3: чей документ
 }
 ```
 
@@ -278,12 +472,35 @@ Dashboard, превратившийся в календарь прививок, 
 
 ### Doctor Report и резервная копия
 
-Из архива выходят две вещи, и это не варианты одного и того же.
+Из архива выходят три вещи, и это не варианты одного и того же.
 
-**Doctor Report** — для человека: история, цифры на языке, который он читает, и
-ровно те страницы, на которые ссылаются записи. Отдавать девяностостраничную
-карту, когда важны три страницы, — не добросовестность, а способ похоронить
-ответ. Оригинал при этом не меняется: страницы копируются в новый PDF.
+**Doctor Report** — для человека: сводка и подробности на языке врача с
+английским рядом и, если включить, ровно те страницы, на которые ссылаются
+записи. Отдавать девяностостраничную карту, когда важны три страницы, — не
+добросовестность, а способ похоронить ответ. Оригинал при этом не меняется:
+страницы рисуются в новый PDF. Этап 12, DECISIONS п. 19:
+
+- `DoctorSummary` (`Model/DoctorSummary.swift`) решает, что напечатать: из архива,
+  `focused(on:)` на человека, и `DoctorReportRequest` (язык, период, разделы) —
+  блоки `ReportBlock`, список разделов, список текстов с состоянием перевода,
+  страницы оригиналов. Только проверенные записи. Чистая модель: тем же кодом
+  сервер узнаёт, что ещё не переведено.
+- `ReportLabels` — постоянные слова отчёта (en, ru, de, ka); `ReportTranslation` —
+  переводы слов архива: по английскому тексту, у описания — по записи.
+- `Bilingual` — два языка в одной строке через U+001F: второй рисуется мельче и серым.
+- `PDFReport` (Core Text) рисует блоки, считает страницы («N / M»), добавляет
+  страницы оригиналов; `DoctorReport` собирает файл: длина отчёта → номера страниц
+  оригиналов → вписать их в записи → нарисовать.
+- `Features/Report/`: `DoctorReportView` (выбор слева, PDF справа; файл — во
+  временной папке до закрытия экрана), `ReportTranslationsSheet` (проверка переводов).
+
+**File for AI Chat** — для нейросети, которая не достаёт до сервера MCP (этап 13,
+DECISIONS п. 20). `ArchiveDigest` (`Model/ArchiveDigest.swift`) собирает из архива и
+`ArchiveDigestRequest` (человек, период, разделы, черновики, компактно) один текст
+Markdown; тем же кодом сервер отдаёт ресурс `medical://archive`. Любой свободный
+текст проходит `NumberMask`. `ArchiveRules` — правила чтения и ответа, общие с
+`ArchiveGuide`. Экран — `Features/Report/ArchiveDigestView`; `PeriodPicker` общий с
+отчётом.
 
 **Export Library** — для машины: вся папка байт в байт, обычным zip через
 системный `ditto`. Восстановление — это распаковка, а не импорт, и оно никогда не
@@ -300,17 +517,22 @@ Certificate · Other
 
 ## 4. Экраны
 
+Боковая панель 2.0 (этап 9, DECISIONS п. 15): строка человека (с двумя и больше —
+меню-переключатель), Summary, History, Lab Results (этап 10), Documents, Review; ниже — AI Assistants. Разделов 1.0 с этапа 15 нет (DECISIONS п. 22): прививки —
+в Summary и History (фильтр), заметки — в записях и поиске, экспорт — кнопка Share на Summary,
+меню File и Library. Данные аптечки остаются в файле (`Model/Medicine.swift`). Все разделы показывают выбранного человека.
+
 | Раздел | SF Symbol | Ключевое решение |
 |---|---|---|
-| Dashboard | `house` | Рабочий экран, не табло. Закреплённое, последние события, последние документы (с отметкой, разложены ли), последние заметки. Никакой статистики: число документов ни на что не влияет. |
-| Timeline | `calendar` | Одна непрерывная вертикальная линия: годы и события — узлы на одной нити, линия между ними не рвётся. Рельс лет слева; скролл подсвечивает год, клик по году — плавный скролл. |
-| Inbox | `tray` | Очередь разбора и точка входа для импорта. Название, размер, число страниц, дата импорта, статус. Множественный выбор и удаление. Счётчик в сайдбаре — не статистика, а долг. |
-| Documents | `text.document` | Библиотека, а не список файлов: формат, число страниц, дата, «Used in N medical records». Открытие — Quick Look слева, метаданные справа. |
-| Vaccinations | `syringe` | Что предстоит — сверху, затем вертикальный таймлайн доз с рельсом и точками. |
-| First Aid Kit | `cross.case` | Чего не хватает — сверху, затем сроки годности, затем полки: плитки со стикерами, сгруппированные по назначению. Инвентарь, а не история. |
-| Notes | `text.page` | Плоский список, поиск, фильтр, каждая ведёт к своему событию. |
-| Export | `square.and.arrow.up` | Одна кнопка **Doctor Report**: отчёт, английские таблицы, процитированные страницы оригиналов — одним архивом. Отдельно — резервная копия библиотеки и восстановление. |
-| Patient | аватар | Карточка-паспорт. Medical Alerts красной секцией сверху, если есть. |
+| Человек | аватар | Строка сверху — всегда меню (как переключатель языков в Words): люди со счётчиком того, что ждёт, «Edit …», «Add Person…». «Remove Person…» — внизу листа профиля (записи и документы переходят владельцу). Последний выбор — в настройках по пути библиотеки. |
+| Summary | `heart.text.clipboard` | Вместо Dashboard и Patient (SPEC F9). Кто это (фото, возраст, группа крови, «Edit Profile»), что ждёт (черновики, неразобранные), предупреждения и аллергии, текущие проблемы, операции, текущие лекарства, назначенное и «что пора» (`CarePlan`, этап 10b), прививки «пора», закреплённое, недавно добавленное, профиль. Медицинская часть — только проверенные записи (`PersonSummary`). |
+| History | `calendar` | Бывший Timeline: одна непрерывная вертикальная линия, рельс лет слева. Только записи выбранного человека. |
+| Lab Results | `chart.xyaxis.line` | Этап 10 (SPEC F6, DECISIONS п. 16): слева показатели выбранного человека (поиск, «Outside Range», последнее значение, маленький график, подсказки дубликатов, «Rename…» с отменой), справа — график по датам на каждую единицу (без пересчёта, норма своей лаборатории полосой за точкой, давление — два ряда) и список значений с переходом в запись. Сводка показывает «Outside Range» и ведёт сюда. |
+| Documents | `text.document` | Вместо Inbox и Documents 1.0 (SPEC F3): один список, «Not Processed / Used / Archived / All», по умолчанию «Not Processed», если такие есть. Строка — миниатюра первой страницы, заголовок записи, категория, дата, клиника, человек, имя файла. Импорт, перетаскивание, «Belongs To», в архив, удаление. Счётчик — неразобранные. |
+| Review | `checklist` | Экран проверки (этап 7, DECISIONS п. 14): скан слева (`ScanPane`, PDFKit), поля справа (`ReviewForm`), «Mark as Checked» → следующий черновик выбранного человека, отмена. Тот же экран — ручной разбор (⌘N, «Create Record…» делают черновик «вручную») и правка записи (Edit, кнопка «Done»). Каждое поле пишется в архив сразу своей правкой (`Archive.edit`). Вкладка «Suggestions» (этап 10b) — предложения к проверенным записям. Счётчик — черновики и предложения. |
+| AI Assistants | `sparkles` | Этап 14 (SPEC F12): подключить Claude, ChatGPT, Claude Code и другие; примеры просьб; что нейросеть может и чего нет; журнал её правок с отказами и переходом к записи. Отдельной строкой под разделами архива. |
+| Doctor Report | `doc.text` | Не раздел, а страница поверх текущего: из Summary (Share) и File (⇧⌘R). Язык врача, период, разделы, состояние переводов; справа — готовый PDF: Save, Print, Share. |
+| File for AI Chat | `text.bubble` | Страница поверх текущего: из Summary (Share) и File. Выбор и размер слева, сам текст справа; Copy Text, Save File…, Share. |
 
 Навигация: `NavigationSplitView` (sidebar + detail), внутри detail — `NavigationStack`
 со своим путём на раздел, чтобы возврат работал предсказуемо.
@@ -322,13 +544,17 @@ Certificate · Other
 Единая design-система в `DesignSystem/`, никаких «магических чисел» по экранам.
 
 - **Цвет.** Оттенки серого. `accentColor` — только выделение. `.red` — критические
-  предупреждения (аллергии, alerts), `.orange` — предупреждения, `.green` —
-  завершённый статус. Больше ничего.
+  предупреждения (аллергии, alerts), `.orange` — вне нормы и просроченное, `.green` —
+  завершённый статус. Больше ничего. Цветной — значок или подложка метки, слова
+  рядом — основным или вторичным цветом (`.labelStyle(.tone)`, `Chip`): у цветных
+  букв не хватает контраста (DECISIONS п. 23). Третичный серый — только значкам.
 - **Категории событий** не раскрашиваются. Отличаются символом и подписью —
   иначе таймлайн превратится в светофор. Цветом владеет только `EventStatus`,
   и потому цвет в этом приложении всегда значит одно и то же.
 - **Типографика.** Только системные стили (`.largeTitle` … `.caption`), SF Pro.
 - **Материалы.** Никаких градиентов и теней. Разделители — hairline.
+- **Маленькие кнопки в строках** — `RowActionButton`, 24×24 pt, всегда с подсказкой.
+- **Наименьшее окно** — 940×620; экран обязан помещаться в нём и по-русски.
 - **Скругления.** 10–12 pt для карточек, `.rect(cornerRadius:style: .continuous)`.
 - **Пустые состояния.** `ContentUnavailableView` везде — это часть дизайна,
   а не заглушка. Архив в начале пуст, и эти экраны пользователь увидит первыми.
@@ -339,28 +565,44 @@ Certificate · Other
 
 ```
 Medical/
-├── App/              MedicalApp, AppSettings, Commands (меню)
+├── App/              MedicalApp (и меню), AppLifecycle (выход), UnsavedInput (несохранённый
+│                     ввод в листе), Router, AppSettings, LibraryActions, ModelText
 ├── Model/            Чистый домен. Zero imports кроме Foundation.
-├── Persistence/      ArchiveStore (protocol), SwiftDataArchiveStore,
-│                     Schema/V1, FileVault, SnapshotWriter, LibraryLocator
-├── DesignSystem/     Spacing, Typography, Palette, Components/
-├── Features/         Dashboard/ Timeline/ Documents/ Import/ Vaccinations/
-│                     FirstAidKit/ Notes/ Export/ Patient/ EventDetail/ Search/
-│                     — каждая: View + ViewModel
-├── Services/         ImportService, ExportService, SearchIndex,
-│                     ThumbnailService, IntegrityChecker
-└── Resources/        Assets.xcassets, локализации
+├── Persistence/      ArchiveStore, ArchivePersistence (protocol), FileArchivePersistence,
+│                     ArchiveLocation, AssistantQueue, IncomingInbox, LibrarySettings
+├── DesignSystem/     Metrics, Palette, Components/
+├── Features/         Summary/ Timeline/ Labs/ Documents/ Report/ Results/ Vaccinations/ About/
+│                     Library/ (список библиотек, окна выбора файла) Patient/ (редактор профиля, фото)
+│                     EventDetail/ Search/
+│                     Assistants/ (подключение нейросетей и журнал)
+│                     Review/ (экран проверки; модального редактора 1.0 больше нет)
+├── Services/         DoctorReport и PDFReport, LibraryBackup, LibraryDirectory,
+│                     AssistantConnection, DocumentPreview, DemoArchive
+└── Resources/        Assets.xcassets, Localizable.xcstrings (английский, русский)
+
+MedicalMCP/           Сервер MCP (цель medical-mcp): main, MCPServer, ReadTools, WriteTools,
+                      ArchiveReader, DocumentPages, ArchiveGuide, JSONValue
 ```
 
 Каждая фича изолирована и зависит только от `Model` + `ArchiveStore` + `DesignSystem`.
 Фичи не знают друг о друге — переход между ними идёт через роутер в `App/`.
+
+### Язык интерфейса
+
+Тексты экранов — в `Resources/Localizable.xcstrings`, ключ — английский текст, язык
+выбирает система. `Model/` и сервер MCP слов на языке интерфейса не выдают: сервер
+лежит внутри `Medical.app` и взял бы каталог приложения, а его ответы должны быть
+английскими. Слова модели на экране (категория, статус, срок) переводит
+`App/ModelText.swift`. Отчёт врачу говорит на языке врача (`ReportLabels`).
+Полноту перевода проверяет `Scripts/check-strings.py`.
 
 ---
 
 ## 7. Что сознательно не делается
 
 - Нет облака, аккаунтов, синхронизации.
-- Нет ИИ, автораспознавания, автозаполнения из документов.
+- ~~Нет ИИ, автораспознавания, автозаполнения из документов.~~ Пересмотрено в 2.0:
+  нейросеть снаружи, через местный сервер MCP (§2а, DECISIONS п. 3).
 - Нет редактирования оригиналов.
 - Нет страницы настроек (по ТЗ). Расположение библиотеки и обслуживание архива —
   в меню приложения, там же, где это ожидаемо в macOS.
