@@ -168,7 +168,7 @@ struct AvatarEditor: View {
 /// A personal archive should not ship with a stock silhouette; until a photo is
 /// chosen, the person's own initials are the truest thing available.
 struct PatientAvatar: View {
-    let patient: Patient
+    let patient: Person
     let url: URL?
     var size: CGFloat = Metrics.avatarSmall
 

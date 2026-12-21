@@ -25,10 +25,10 @@ struct DocumentPickerSheet: View {
 
         var id: String { rawValue }
 
-        var title: String {
+        var title: LocalizedStringResource {
             switch self {
             case .all: "All"
-            case .inbox: "Inbox"
+            case .inbox: "Not Processed"
             case .used: "In Records"
             case .archived: "Archived"
             }
@@ -124,7 +124,7 @@ struct DocumentPickerSheet: View {
 
                                 HStack(spacing: 6) {
                                     Text(record.document.fileExtension)
-                                    if let pages = record.document.formattedPageCount {
+                                    if let pages = record.document.pageCountText {
                                         Text("·")
                                         Text(pages)
                                     }
@@ -132,13 +132,13 @@ struct DocumentPickerSheet: View {
                                     Text(record.document.formattedSize)
                                 }
                                 .font(.caption)
-                                .foregroundStyle(Palette.tertiaryText)
+                                .foregroundStyle(Palette.secondaryText)
 
                                 // Which records already draw on it, and from
                                 // which pages — the context for choosing your
                                 // own page range.
                                 if !record.citations.isEmpty {
-                                    Text(record.citations.map(\.description).joined(separator: ", "))
+                                    Text(record.citations.map(\.localizedText).joined(separator: ", "))
                                         .font(.caption)
                                         .foregroundStyle(Palette.secondaryText)
                                         .lineLimit(2)
@@ -148,7 +148,7 @@ struct DocumentPickerSheet: View {
                             Spacer(minLength: 12)
 
                             if isAttached {
-                                Chip(text: "Attached", tint: Palette.complete)
+                                Chip("Attached", tint: Palette.complete)
                             }
                         }
                         .cardSurface()

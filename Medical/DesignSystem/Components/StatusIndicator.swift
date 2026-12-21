@@ -13,7 +13,7 @@ struct StatusDot: View {
         Circle()
             .fill(status.color)
             .frame(width: size, height: size)
-            .accessibilityLabel(status.title)
+            .accessibilityLabel(status.title.localized())
     }
 }
 
@@ -28,13 +28,13 @@ struct StatusLabel: View {
         if status.deservesLabel || forcesLabel {
             HStack(spacing: 5) {
                 StatusDot(status: status, size: 7)
-                Text(status.title)
+                Text(status.title.localized())
                     .font(.caption)
-                    .foregroundStyle(status.color)
+                    .foregroundStyle(Palette.primaryText)
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(status.color.opacity(0.1), in: .capsule)
+            .background(status.color.opacity(0.14), in: .capsule)
         }
     }
 }
@@ -48,7 +48,7 @@ struct StatusPicker: View {
         Picker("Status", selection: $status) {
             ForEach(EventStatus.allCases) { option in
                 Label {
-                    Text(option.title)
+                    Text(option.title.localized())
                 } icon: {
                     Image(systemName: "circle.fill")
                         .foregroundStyle(option.color)

@@ -11,7 +11,7 @@ struct SearchResultsView: View {
     let query: String
 
     var body: some View {
-        let results = SearchService.search(query, in: store.archive)
+        let results = SearchService.search(query, in: store.shown)
 
         Group {
             if results.isEmpty {
@@ -21,15 +21,16 @@ struct SearchResultsView: View {
                     VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
                         PageHeader(
                             title: "Results",
-                            subtitle: "\(results.total) \(results.total == 1 ? "match" : "matches") for “\(query)”"
+                            subtitle: "\(results.total) matches for “\(query)”"
                         )
 
-                        group("Events", results.events) { event in
+                        group("Records", results.events) { event in
                             row(
                                 title: event.title,
-                                detail: "\(event.category.title) · \(event.date.medium)",
+                                detail: "\(event.category.localizedTitle) · \(event.date.medium)",
                                 symbol: event.category.symbol,
-                                status: event.status
+                                status: event.status,
+                                isDraft: event.isDraft
                             ) { router.open(event: event.id) }
                         }
 
@@ -38,7 +39,8 @@ struct SearchResultsView: View {
                                 title: hit.diagnosis.name,
                                 detail: "\(hit.event.title) · \(hit.event.date.medium)",
                                 symbol: "stethoscope",
-                                status: hit.event.status
+                                status: hit.event.status,
+                                isDraft: hit.event.isDraft
                             ) { router.open(event: hit.event.id) }
                         }
 
@@ -61,51 +63,39 @@ struct SearchResultsView: View {
                         group("Documents", results.documents) { record in
                             row(
                                 title: record.document.displayName,
-                                detail: record.usageDescription,
+                                detail: record.usageText,
                                 symbol: record.document.kind.symbol
                             ) {
                                 if let event = record.events.first {
                                     router.open(event: event.id)
                                 } else {
-                                    router.show(.inbox)
+                                    router.show(.documents)
                                 }
                             }
                         }
 
                         group("Notes", results.notes) { record in
                             row(
-                                title: record.note.displayTitle,
+                                title: record.note.shownTitle,
                                 detail: "\(record.event.title) · \(record.date.medium)",
                                 symbol: "text.page"
                             ) { router.open(event: record.event.id) }
                         }
 
-                        group("First Aid Kit", results.medicines) { medicine in
-                            row(
-                                title: medicine.name,
-                                detail: [medicine.purpose,
-                                         medicine.expiry.map { "use by \($0.formatted)" }]
-                                    .compactMap(\.self)
-                                    .joined(separator: " · ")
-                                    .nilIfEmpty ?? "In your first aid kit",
-                                symbol: "cross.case"
-                            ) { router.show(.firstAidKit) }
-                        }
-
                         group("Doctors", results.doctors) { doctor in
                             row(
                                 title: doctor.name,
-                                detail: doctor.specialty?.title ?? "Doctor",
+                                detail: doctor.specialty?.title.localized() ?? String(localized: "Doctor"),
                                 symbol: "person.crop.circle"
-                            ) { router.show(.timeline) }
+                            ) { router.show(.history) }
                         }
 
                         group("Hospitals and Clinics", results.facilities) { facility in
                             row(
                                 title: facility.name,
-                                detail: [facility.kind.title, facility.location].compactMap(\.self).joined(separator: " · "),
+                                detail: [facility.kind.title.localized(), facility.location].compactMap(\.self).joined(separator: " · "),
                                 symbol: "building.2"
-                            ) { router.show(.timeline) }
+                            ) { router.show(.history) }
                         }
                     }
                     .frame(maxWidth: Metrics.readableWidth, alignment: .leading)
@@ -120,7 +110,7 @@ struct SearchResultsView: View {
 
     @ViewBuilder
     private func group<Item: Identifiable, Row: View>(
-        _ title: String,
+        _ title: LocalizedStringResource,
         _ items: [Item],
         @ViewBuilder row: @escaping (Item) -> Row
     ) -> some View {
@@ -143,6 +133,7 @@ struct SearchResultsView: View {
         detail: String,
         symbol: String,
         status: EventStatus? = nil,
+        isDraft: Bool = false,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -154,10 +145,11 @@ struct SearchResultsView: View {
                     Text(title).lineLimit(1)
                     Text(detail)
                         .font(.caption)
-                        .foregroundStyle(Palette.tertiaryText)
+                        .foregroundStyle(Palette.secondaryText)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 8)
+                if isDraft { DraftChip() }
                 // The same colour the event carries on the timeline, so a
                 // result found by search is recognisable as the same thing.
                 if let status {

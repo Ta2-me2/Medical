@@ -16,12 +16,12 @@ nonisolated struct LibraryEntry: Identifiable, Hashable, Sendable {
     /// would leave the owner staring at a library they can see in Finder.
     var summary: String {
         guard let eventCount, let documentCount else {
-            return "This folder could not be read"
+            return String(localized: "This folder could not be read")
         }
         var parts: [String] = []
         if let patientName, !patientName.isEmpty { parts.append(patientName) }
-        parts.append("\(eventCount) \(eventCount == 1 ? "record" : "records")")
-        parts.append("\(documentCount) \(documentCount == 1 ? "document" : "documents")")
+        parts.append(String(localized: "\(eventCount) records"))
+        parts.append(String(localized: "\(documentCount) documents"))
         return parts.joined(separator: " · ")
     }
 }
@@ -69,7 +69,7 @@ actor LibraryDirectory {
         let clean = try validated(name)
         let destination = ArchiveLocation.container.appending(path: clean, directoryHint: .isDirectory)
         guard !exists(destination) else {
-            throw ArchiveError.invalidLibraryName("There is already a library called “\(clean)”.")
+            throw ArchiveError.invalidLibraryName(String(localized: "There is already a library called “\(clean)”."))
         }
         try fileManager.createDirectory(at: destination, withIntermediateDirectories: true)
         return destination
@@ -90,7 +90,7 @@ actor LibraryDirectory {
         let isRecapitalisation = Self.identity(of: destination)
             .compare(Self.identity(of: url), options: .caseInsensitive) == .orderedSame
         guard isRecapitalisation || !exists(destination) else {
-            throw ArchiveError.invalidLibraryName("There is already a library called “\(clean)”.")
+            throw ArchiveError.invalidLibraryName(String(localized: "There is already a library called “\(clean)”."))
         }
 
         try fileManager.moveItem(at: url, to: destination)
@@ -132,13 +132,13 @@ actor LibraryDirectory {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !clean.isEmpty else {
-            throw ArchiveError.invalidLibraryName("A library needs a name.")
+            throw ArchiveError.invalidLibraryName(String(localized: "A library needs a name."))
         }
         guard !clean.hasPrefix(".") else {
-            throw ArchiveError.invalidLibraryName("A name beginning with a dot would hide the folder from Finder.")
+            throw ArchiveError.invalidLibraryName(String(localized: "A name beginning with a dot would hide the folder from Finder."))
         }
         guard !clean.contains("/"), !clean.contains(":") else {
-            throw ArchiveError.invalidLibraryName("A library name cannot contain “/” or “:”.")
+            throw ArchiveError.invalidLibraryName(String(localized: "A library name cannot contain “/” or “:”."))
         }
         return clean
     }

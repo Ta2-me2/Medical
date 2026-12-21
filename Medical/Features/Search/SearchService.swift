@@ -21,12 +21,10 @@ nonisolated struct SearchResults {
     var medications: [MedicationHit] = []
     var doctors: [Doctor] = []
     var facilities: [Facility] = []
-    var medicines: [Medicine] = []
 
     var total: Int {
         events.count + documents.count + notes.count + vaccinations.count
             + diagnoses.count + medications.count + doctors.count + facilities.count
-            + medicines.count
     }
 
     var isEmpty: Bool { total == 0 }
@@ -50,7 +48,11 @@ nonisolated enum SearchService {
         var results = SearchResults()
 
         results.events = archive.eventsNewestFirst
-            .filter { $0.searchableText.lowercased().contains(query) }
+            .filter {
+                $0.searchableText.lowercased().contains(query)
+                    // The category by the name it has on screen.
+                    || Bundle.main.localizedString(forKey: $0.category.title, value: nil, table: nil).lowercased().contains(query)
+            }
 
         results.documents = archive.allDocuments.filter {
             $0.document.displayName.lowercased().contains(query)
@@ -79,14 +81,6 @@ nonisolated enum SearchService {
                 .map { MedicationHit(medication: $0, event: event) }
         }
 
-        // The cupboard is searched too: somebody typing "ibuprofen" wants the
-        // box in the bathroom quite as much as the prescription from 2014.
-        results.medicines = archive.medicinesByName.filter {
-            $0.name.lowercased().contains(query)
-                || ($0.purpose?.lowercased().contains(query) ?? false)
-                || $0.kinds.contains { kind in kind.title.lowercased().contains(query) }
-        }
-
         results.doctors = archive.doctors.filter { $0.name.lowercased().contains(query) }
         results.facilities = archive.facilities.filter { $0.name.lowercased().contains(query) }
 
@@ -103,7 +97,6 @@ nonisolated enum SearchService {
         trimmed.medications = Array(results.medications.prefix(limitPerSection))
         trimmed.doctors = Array(results.doctors.prefix(limitPerSection))
         trimmed.facilities = Array(results.facilities.prefix(limitPerSection))
-        trimmed.medicines = Array(results.medicines.prefix(limitPerSection))
         return trimmed
     }
 }

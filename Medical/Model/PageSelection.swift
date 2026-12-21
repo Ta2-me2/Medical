@@ -20,6 +20,10 @@ nonisolated struct PageSelection: Hashable, Codable, Sendable {
         self.ranges = PageSelection.normalise(ranges)
     }
 
+    init(pageNumbers: [Int]) {
+        self.init(ranges: pageNumbers.map { PageRange(first: $0, last: $0) })
+    }
+
     static let wholeDocument = PageSelection()
 
     var isWholeDocument: Bool { ranges.isEmpty }
@@ -45,13 +49,7 @@ nonisolated struct PageSelection: Hashable, Codable, Sendable {
         isWholeDocument ? "All pages" : ranges.map(\.displayText).joined(separator: ", ")
     }
 
-    /// The same, as it reads inside a sentence: `page 1`, `pages 2–3`,
-    /// `all pages`. One page is a page.
-    var sentenceText: String {
-        if isWholeDocument { return "all pages" }
-        let singlePage = ranges.count == 1 && ranges[0].count == 1
-        return "\(singlePage ? "page" : "pages") \(displayText)"
-    }
+    var isSinglePage: Bool { ranges.count == 1 && ranges[0].count == 1 }
 
     /// `15-17, 42-43, 58`. Uses a hyphen: this is what goes in the file and what
     /// the parser accepts back.
@@ -170,9 +168,4 @@ nonisolated struct AttachedDocument: Identifiable, Hashable, Sendable {
     var document: StoredDocument
 
     var id: UUID { reference.id }
-
-    /// `90 pages` for a whole document, `pages 15–17` for a citation of part.
-    var pageDescription: String? {
-        reference.pages.isWholeDocument ? document.formattedPageCount : reference.pages.sentenceText
-    }
 }

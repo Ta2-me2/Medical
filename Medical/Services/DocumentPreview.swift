@@ -32,12 +32,20 @@ struct QuickLookPreview: NSViewRepresentable {
 actor ThumbnailCache {
     static let shared = ThumbnailCache()
 
-    private var images: [UUID: NSImage] = [:]
-    private var inFlight: [UUID: Task<NSImage?, Never>] = [:]
+    /// Keyed by document and width: a list row's small picture must not stand
+    /// in, blurred, for a large one, nor a large one be rendered for a row.
+    private struct Key: Hashable {
+        let id: UUID
+        let width: Int
+    }
+
+    private var images: [Key: NSImage] = [:]
+    private var inFlight: [Key: Task<NSImage?, Never>] = [:]
 
     func thumbnail(for id: UUID, url: URL, size: CGSize, scale: CGFloat) async -> NSImage? {
-        if let cached = images[id] { return cached }
-        if let running = inFlight[id] { return await running.value }
+        let key = Key(id: id, width: Int(size.width))
+        if let cached = images[key] { return cached }
+        if let running = inFlight[key] { return await running.value }
 
         let task = Task<NSImage?, Never> {
             let request = QLThumbnailGenerator.Request(
@@ -50,10 +58,10 @@ actor ThumbnailCache {
             return representation.map { NSImage(cgImage: $0.cgImage, size: size) }
         }
 
-        inFlight[id] = task
+        inFlight[key] = task
         let image = await task.value
-        inFlight[id] = nil
-        if let image { images[id] = image }
+        inFlight[key] = nil
+        if let image { images[key] = image }
         return image
     }
 }

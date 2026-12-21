@@ -31,9 +31,17 @@ nonisolated enum ArchiveLocation {
 
     fileprivate static let bookmarkKey = "libraryFolderPath"
 
+    /// The setting that names the library, and the application's preferences
+    /// domain. The MCP server, a separate executable, reads the setting from
+    /// that domain by name (`ArchiveReader.libraryLocation`).
+    static var libraryPathKey: String { bookmarkKey }
+    static let applicationDomain = "com.medicalid.app"
+
     /// `~/Library/Application Support/Medical/Medical Library` unless the user
-    /// has moved it.
+    /// has moved it — or unless this run was pointed elsewhere by
+    /// `MEDICAL_LIBRARY`.
     static var current: URL {
+        if let override { return override }
         if let stored = UserDefaults.standard.string(forKey: bookmarkKey), !stored.isEmpty {
             return URL(fileURLWithPath: stored, isDirectory: true)
         }
@@ -43,7 +51,12 @@ nonisolated enum ArchiveLocation {
     /// Everything the application stores for its owner, under one roof — so
     /// that a new library, or one unpacked from a backup, lands beside the
     /// current one instead of scattering folders through Application Support.
+    ///
+    /// A run pointed at a library by `MEDICAL_LIBRARY` treats the folder that
+    /// library sits in as its folder of libraries: a library created, restored
+    /// or listed during an experiment stays beside the copy it started from.
     static var container: URL {
+        if let override { return override.deletingLastPathComponent() }
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser
                 .appending(path: "Library/Application Support", directoryHint: .isDirectory)
@@ -54,8 +67,49 @@ nonisolated enum ArchiveLocation {
         container.appending(path: folderName, directoryHint: .isDirectory)
     }
 
+    /// Remembers the library to open at the next launch. Does nothing in a run
+    /// pointed elsewhere by `MEDICAL_LIBRARY`: switching libraries during an
+    /// experiment lasts for that run and must not decide which library the
+    /// owner's next ordinary launch opens.
     static func setCurrent(_ url: URL) {
+        guard override == nil else { return }
         UserDefaults.standard.set(url.path(percentEncoded: false), forKey: bookmarkKey)
+    }
+
+    // MARK: - A library for experiments
+
+    /// Names a library folder for one run of the application, in place of the
+    /// one in its settings.
+    ///
+    /// Work on the application — a debug build, a new archive format, a tool
+    /// that writes drafts — needs a library to try things on, and the one in
+    /// the settings is the owner's real archive. With this variable set the
+    /// run opens the named folder, leaves the stored setting as it was, and
+    /// skips every launch-time tidy-up that moves or renames folders in
+    /// Application Support. Unset, nothing changes.
+    static let overrideVariable = "MEDICAL_LIBRARY"
+
+    /// The folder `MEDICAL_LIBRARY` names for this run, or `nil` when it is
+    /// unset or empty.
+    ///
+    /// Read from the process environment on every call rather than cached, so
+    /// that it is a plain fact about the process and checks can set it.
+    static var override: URL? {
+        overridePath(getenv(overrideVariable).map { String(cString: $0) })
+    }
+
+    /// `~` is expanded and a relative path is taken from the working
+    /// directory, so the variable can be written the way a shell user would.
+    static func overridePath(_ value: String?) -> URL? {
+        guard let value else { return nil }
+        let trimmedValue = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedValue.isEmpty else { return nil }
+
+        let expanded = (trimmedValue as NSString).expandingTildeInPath
+        let absolute = expanded.hasPrefix("/")
+            ? expanded
+            : FileManager.default.currentDirectoryPath + "/" + expanded
+        return URL(fileURLWithPath: absolute, isDirectory: true).standardizedFileURL
     }
 
     // MARK: - Layout
@@ -107,6 +161,8 @@ extension ArchiveLocation {
     /// exactly where it is.
     @discardableResult
     static func adoptLegacyLibraryIfNeeded() -> Adoption {
+        // A run on a library of its own has no business moving the owner's.
+        guard override == nil else { return .notNeeded }
         let fileManager = FileManager.default
 
         let stored = UserDefaults.standard.string(forKey: bookmarkKey).flatMap {
@@ -211,6 +267,9 @@ extension ArchiveLocation {
     /// everything else at launch, because every other path is built from it.
     @discardableResult
     static func adoptRenamedContainerIfNeeded() -> URL? {
+        // The owner's folder is renamed by an ordinary launch, not by an
+        // experiment pointed somewhere else.
+        guard override == nil else { return nil }
         let fileManager = FileManager.default
         let previous = container
             .deletingLastPathComponent()
@@ -261,6 +320,9 @@ extension ArchiveLocation {
     /// else beside them, was arranged by somebody and is left alone.
     @discardableResult
     static func flattenNestedLibraries() -> [URL] {
+        // Left to an ordinary launch, like the other tidy-ups: an experiment
+        // moves no folders, its own or the owner's.
+        guard override == nil else { return [] }
         let fileManager = FileManager.default
         var moved: [URL] = []
 

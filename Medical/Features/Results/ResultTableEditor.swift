@@ -9,15 +9,17 @@ struct ResultTableEditor: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var table: ResultTable
+    private let original: ResultTable
     private let onSave: (ResultTable) -> Void
 
     init(table: ResultTable, onSave: @escaping (ResultTable) -> Void) {
         _table = State(initialValue: table)
+        original = table
         self.onSave = onSave
     }
 
     /// Column sets that cover most of what a personal archive contains.
-    private static let presets: [(name: String, columns: [String])] = [
+    private static let presets: [(name: LocalizedStringResource, columns: [String])] = [
         ("Laboratory", ["Test", "Result", "Reference"]),
         ("Measurements", ["Measure", "Value", "Unit"]),
         ("Findings", ["Finding", "Detail"]),
@@ -33,6 +35,7 @@ struct ResultTableEditor: View {
         }
         .frame(width: 780, height: 640)
         .background(Palette.page)
+        .holdsUnsavedInput(table != original)
     }
 
     private var header: some View {
@@ -63,7 +66,7 @@ struct ResultTableEditor: View {
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    SectionHeader(title: "Columns") {
+                    SectionHeader("Columns") {
                         Button("Add Column") { table.addColumn() }
                             .buttonStyle(.link)
                             .font(.subheadline)
@@ -76,13 +79,7 @@ struct ResultTableEditor: View {
                                     TextField("", text: binding(forColumn: index), prompt: Text("Column"))
                                         .textFieldStyle(.roundedBorder)
                                         .frame(width: 130)
-                                    Button {
-                                        table.removeColumn(at: index)
-                                    } label: {
-                                        Image(systemName: "minus.circle.fill")
-                                            .foregroundStyle(Palette.tertiaryText)
-                                    }
-                                    .buttonStyle(.plain)
+                                    RowActionButton(help: "Remove this column") { table.removeColumn(at: index) }
                                     .disabled(table.columns.count <= 1)
                                 }
                             }
@@ -92,50 +89,16 @@ struct ResultTableEditor: View {
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    SectionHeader(title: "Rows") {
+                    SectionHeader("Rows") {
                         Button("Add Row") { table.addRow() }
                             .buttonStyle(.link)
                             .font(.subheadline)
                     }
 
-                    if table.rows.isEmpty {
-                        Text("No rows yet.")
-                            .foregroundStyle(Palette.tertiaryText)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 8)
-                    }
-
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            ForEach(Array(table.rows.enumerated()), id: \.element.id) { rowIndex, row in
-                                HStack(spacing: 8) {
-                                    ForEach(Array(table.columns.indices), id: \.self) { columnIndex in
-                                        TextField("", text: binding(row: rowIndex, column: columnIndex))
-                                            .textFieldStyle(.roundedBorder)
-                                            .frame(width: 130)
-                                    }
-
-                                    // Marked by hand: reference ranges vary by
-                                    // laboratory and by patient, so the app has
-                                    // no business deciding this.
-                                    Toggle(isOn: binding(abnormalFor: rowIndex)) {
-                                        Image(systemName: "exclamationmark.triangle")
-                                    }
-                                    .toggleStyle(.button)
-                                    .help("Outside the reference range")
-
-                                    Button {
-                                        table.removeRow(id: row.id)
-                                    } label: {
-                                        Image(systemName: "minus.circle.fill")
-                                            .foregroundStyle(Palette.tertiaryText)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-                        .padding(.vertical, 2)
-                    }
+                    grid
+                    Text("Tab and Return move on, ⌘V pastes a block of cells where the cursor is, Delete removes the selected rows.")
+                        .font(.caption)
+                        .foregroundStyle(Palette.secondaryText)
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
@@ -169,35 +132,47 @@ struct ResultTableEditor: View {
         .padding(16)
     }
 
+    // MARK: - The grid (AUDIT А-001)
+
+    private var grid: some View {
+        var columns = table.columns.map { SpreadsheetGrid.Column(title: $0.nilIfEmpty ?? String(localized: "Column"), minWidth: 80, maxWidth: 300) }
+        // Marked by hand: reference ranges vary by laboratory and by patient,
+        // so the app has no business deciding this.
+        columns.append(.init(title: String(localized: "Outside the reference range"), kind: .check))
+        let rows = table.rows.map { row in
+            SpreadsheetGrid.Row(
+                id: row.id,
+                cells: table.columns.indices.map { row.cells.indices.contains($0) ? row.cells[$0] : "" },
+                checks: [row.isAbnormal]
+            )
+        }
+        return SpreadsheetGrid(
+            columns: columns,
+            rows: rows,
+            onEdit: { id, column, text in
+                guard let index = table.rows.firstIndex(where: { $0.id == id }) else { return }
+                while table.rows[index].cells.count <= column { table.rows[index].cells.append("") }
+                table.rows[index].cells[column] = text
+            },
+            onCheck: { id, _, on in
+                if let index = table.rows.firstIndex(where: { $0.id == id }) { table.rows[index].isAbnormal = on }
+            },
+            onPaste: { row, column, block in table.paste(block, row: row, column: column) },
+            onDelete: { ids in table.rows.removeAll { ids.contains($0.id) } },
+            onAddRow: {
+                table.addRow()
+                return table.rows.last?.id
+            }
+        )
+        .frame(height: SpreadsheetGrid.height(rows: table.rows.count))
+    }
+
     // MARK: - Bindings
 
     private func binding(forColumn index: Int) -> Binding<String> {
         Binding(
             get: { table.columns.indices.contains(index) ? table.columns[index] : "" },
             set: { if table.columns.indices.contains(index) { table.columns[index] = $0 } }
-        )
-    }
-
-    private func binding(row: Int, column: Int) -> Binding<String> {
-        Binding(
-            get: {
-                guard table.rows.indices.contains(row),
-                      table.rows[row].cells.indices.contains(column)
-                else { return "" }
-                return table.rows[row].cells[column]
-            },
-            set: { newValue in
-                guard table.rows.indices.contains(row) else { return }
-                while table.rows[row].cells.count <= column { table.rows[row].cells.append("") }
-                table.rows[row].cells[column] = newValue
-            }
-        )
-    }
-
-    private func binding(abnormalFor row: Int) -> Binding<Bool> {
-        Binding(
-            get: { table.rows.indices.contains(row) ? table.rows[row].isAbnormal : false },
-            set: { if table.rows.indices.contains(row) { table.rows[row].isAbnormal = $0 } }
         )
     }
 

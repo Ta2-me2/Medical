@@ -9,13 +9,21 @@ import Foundation
 nonisolated struct Archive: Codable, Sendable, Hashable {
 
     /// Bumped only when a change cannot be expressed by tolerant decoding.
-    static let currentFormatVersion = 2
+    ///
+    /// 3 — people, draft and confirmed records, languages, lab observations.
+    /// A format 2 file is converted as it is read (`upgradeToFormat3`); the
+    /// store keeps a copy of the file as it was before (`FileArchivePersistence`).
+    /// 4 — one name per lab test: units out of names, one spelling per unit,
+    /// vital signs as observations (`upgradeToFormat4`, DECISIONS п. 16).
+    static let currentFormatVersion = 4
 
     var formatVersion: Int = Archive.currentFormatVersion
     var archiveID = UUID()
     var createdAt: Date = .now
 
-    var patient = Patient()
+    /// Whose histories the library keeps. Never empty: the first person is the
+    /// library's owner, and a new library starts with one, unnamed.
+    var people: [Person] = [Person()]
 
     /// Every original the library holds, whether or not any record cites it.
     /// A document is a thing in its own right: it arrives before it is filed,
@@ -27,31 +35,78 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
     var facilities: [Facility] = []
     var tags: [Tag] = []
 
-    /// The cupboard, which is inventory rather than history. See `FirstAidKit`.
+    /// Orders an assistant suggests adding to confirmed records, waiting for
+    /// the person (DECISIONS п. 18).
+    var proposals: [OrderProposal] = []
+
+    /// Translations of the texts a doctor's report prints, checked and waiting
+    /// to be (DECISIONS п. 19). See `ReportTranslation`.
+    var reportTranslations: [ReportTranslation] = []
+
+    /// The first aid kit of 1.0: kept, shown nowhere. See `FirstAidKit`.
     var firstAidKit = FirstAidKit()
 
     init(
         formatVersion: Int = Archive.currentFormatVersion,
         archiveID: UUID = UUID(),
         createdAt: Date = .now,
-        patient: Patient = Patient(),
+        people: [Person] = [Person()],
         documents: [StoredDocument] = [],
         events: [MedicalEvent] = [],
         doctors: [Doctor] = [],
         facilities: [Facility] = [],
         tags: [Tag] = [],
+        proposals: [OrderProposal] = [],
+        reportTranslations: [ReportTranslation] = [],
         firstAidKit: FirstAidKit = FirstAidKit()
     ) {
         self.formatVersion = formatVersion
         self.archiveID = archiveID
         self.createdAt = createdAt
-        self.patient = patient
+        self.people = people.isEmpty ? [Person()] : people
         self.documents = documents
         self.events = events
         self.doctors = doctors
         self.facilities = facilities
         self.tags = tags
+        self.proposals = proposals
+        self.reportTranslations = reportTranslations
         self.firstAidKit = firstAidKit
+    }
+
+    // MARK: - People
+
+    /// The first person — the library's owner.
+    ///
+    /// Screens read the person they show here: the window hands them an archive
+    /// focused on the chosen person (`focused(on:)`), which puts that person first.
+    var patient: Person {
+        get { people.first ?? Person() }
+        set {
+            if people.isEmpty { people = [newValue] } else { people[0] = newValue }
+        }
+    }
+
+    /// Who a new record or document belongs to when nothing says otherwise.
+    var primaryPersonID: UUID { patient.id }
+
+    func person(id: UUID?) -> Person? {
+        id.flatMap { needle in people.first { $0.id == needle } }
+    }
+
+    func events(of personID: UUID) -> [MedicalEvent] {
+        events.filter { $0.personID == personID }
+    }
+
+    // MARK: - Drafts
+
+    /// Records waiting for a person to check them, oldest first.
+    var drafts: [MedicalEvent] {
+        events.filter(\.isDraft).sorted { $0.createdAt < $1.createdAt }
+    }
+
+    var confirmedEvents: [MedicalEvent] {
+        events.filter { !$0.isDraft }
     }
 
     // MARK: - Events
@@ -78,14 +133,6 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
     /// The documents a record cites, resolved, in the order it cites them.
     func attachments(for event: MedicalEvent) -> [AttachedDocument] {
         event.attachments.compactMap { reference in
-            documents.first { $0.id == reference.documentID }
-                .map { AttachedDocument(reference: reference, document: $0) }
-        }
-    }
-
-    /// The leaflets a medicine cites, resolved the same way a record's are.
-    func attachments(for medicine: Medicine) -> [AttachedDocument] {
-        medicine.attachments.compactMap { reference in
             documents.first { $0.id == reference.documentID }
                 .map { AttachedDocument(reference: reference, document: $0) }
         }
@@ -123,17 +170,8 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
         // Only *whether* anything cites it — not which records, not in what
         // order. Building and sorting that list just to ask whether it was
         // empty was the most expensive line on the inbox's hot path.
-        if firstAidKit.medicines.contains(where: { $0.attachments.contains { $0.documentID == id } }) {
-            return .used
-        }
+        if firstAidKit.cites(id) { return .used }
         return events.contains { $0.attachments.contains { $0.documentID == id } } ? .used : .notProcessed
-    }
-
-    /// Everything in the cupboard that cites this document.
-    func medicines(using documentID: UUID) -> [Medicine] {
-        firstAidKit.medicines.filter { medicine in
-            medicine.attachments.contains { $0.documentID == documentID }
-        }
     }
 
     func status(of document: StoredDocument) -> DocumentStatus {
@@ -226,18 +264,6 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
         return documents.count { status(of: $0, cited: cited) == .notProcessed }
     }
 
-    /// Documents deliberately set aside — health-visitor notes, administrative
-    /// paperwork, superseded discharge letters. They stay in the library and
-    /// stay searchable; they simply never reach the timeline, because nothing in
-    /// the timeline is theirs to be part of.
-    var archivedDocuments: [DocumentRecord] {
-        allDocuments
-            .filter { $0.status == .archived }
-            .sorted { $0.document.importedAt > $1.document.importedAt }
-    }
-
-    var archivedCount: Int { documents.filter(\.isArchived).count }
-
     // MARK: - Notes and vaccinations
 
     var allNotes: [NoteRecord] {
@@ -328,70 +354,6 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
         return vaccinationsDue(asOf: now).filter { $0.dueOn <= horizon }
     }
 
-    // MARK: - First aid kit
-
-    /// The cupboard in the order a cupboard is read: by name.
-    var medicinesByName: [Medicine] {
-        firstAidKit.medicines.sorted {
-            $0.name.localizedStandardCompare($1.name) == .orderedAscending
-        }
-    }
-
-    var medicineCount: Int { firstAidKit.medicines.count }
-
-    func medicines(of kind: MedicineKind) -> [Medicine] {
-        medicinesByName.filter { $0.kinds.contains(kind) }
-    }
-
-    /// Medicines the owner has not filed under any direction. They are still in
-    /// the cupboard and still expire; they simply sit on their own shelf.
-    var unsortedMedicines: [Medicine] {
-        medicinesByName.filter(\.kinds.isEmpty)
-    }
-
-    /// The directions that have something in them, in the fixed order the
-    /// recommendations are listed — so the shelves do not reshuffle themselves
-    /// every time a box is added.
-    var stockedMedicineKinds: [MedicineKind] {
-        MedicineKind.allCases.filter { !medicines(of: $0).isEmpty }
-    }
-
-    /// Directions with nothing in them, minus the ones set aside.
-    var missingMedicineKinds: [MedicineKind] {
-        MedicineKind.allCases.filter {
-            medicines(of: $0).isEmpty && !firstAidKit.hiddenKinds.contains($0)
-        }
-    }
-
-    func isHidden(_ kind: MedicineKind) -> Bool {
-        firstAidKit.hiddenKinds.contains(kind)
-    }
-
-    /// Everything already out of date, plus everything that will be inside the
-    /// window, soonest first.
-    ///
-    /// A cupboard is checked rarely, so the window is generous: a box that runs
-    /// out in two months is worth knowing about while there is still time to
-    /// replace it before somebody needs it at midnight.
-    func medicinesExpiring(within days: Int = 90, asOf now: Date = .now) -> [MedicineExpiry] {
-        let calendar = Calendar.current
-        let horizon = calendar.date(byAdding: .day, value: days, to: now) ?? now
-
-        return firstAidKit.medicines
-            .compactMap { medicine -> MedicineExpiry? in
-                guard let last = medicine.lastUsefulDay, last <= horizon else { return nil }
-                return MedicineExpiry(
-                    medicineID: medicine.id,
-                    name: medicine.name,
-                    emoji: medicine.displayEmoji,
-                    expiresOn: last
-                )
-            }
-            .sorted { $0.expiresOn < $1.expiresOn }
-    }
-
-    func medicine(id: UUID) -> Medicine? { firstAidKit.medicines.first { $0.id == id } }
-
     // MARK: - Lookup
 
     func event(id: UUID) -> MedicalEvent? { events.first { $0.id == id } }
@@ -414,8 +376,6 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
 
     var documentCount: Int { documents.count }
     var eventCount: Int { events.count }
-    var vaccinationCount: Int { events.reduce(0) { $0 + $1.vaccinations.count } }
-    var noteCount: Int { events.reduce(0) { $0 + $1.notes.count } }
 
     // MARK: - Recent and pinned
     //
@@ -439,18 +399,6 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
         return Array(ordered.prefix(limit))
     }
 
-    func recentDocuments(limit: Int) -> [DocumentRecord] {
-        Array(
-            allDocuments
-                .sorted { $0.document.importedAt > $1.document.importedAt }
-                .prefix(limit)
-        )
-    }
-
-    func recentNotes(limit: Int) -> [NoteRecord] {
-        Array(allNotes.sorted { $0.note.createdAt > $1.note.createdAt }.prefix(limit))
-    }
-
     var isEmpty: Bool { events.isEmpty && documents.isEmpty }
 
     // MARK: - Mutation
@@ -458,6 +406,7 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
     mutating func upsert(_ event: MedicalEvent) {
         var event = event
         event.updatedAt = .now
+        if event.personID == nil { event.personID = primaryPersonID }
         if let index = events.firstIndex(where: { $0.id == event.id }) {
             events[index] = event
         } else {
@@ -469,7 +418,10 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
     /// other record cites them, return to the inbox — the bytes are the one
     /// thing here that cannot be recreated.
     mutating func removeEvent(id: UUID) {
+        let orders = Set(event(id: id)?.orders.map(\.id) ?? [])
         events.removeAll { $0.id == id }
+        reportTranslations.removeAll { $0.recordID == id }
+        dropDanglingOrders(orders)
     }
 
     /// Forgets a document and every citation of it.
@@ -488,8 +440,15 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
         }
     }
 
-    mutating func addDocuments(_ newDocuments: [StoredDocument]) {
-        documents.append(contentsOf: newDocuments)
+    /// A document nobody has been named for belongs to the person it was
+    /// imported for — the one shown in the window — or else the library's owner.
+    mutating func addDocuments(_ newDocuments: [StoredDocument], for personID: UUID? = nil) {
+        let owner = personID.flatMap { person(id: $0)?.id } ?? primaryPersonID
+        documents.append(contentsOf: newDocuments.map { document in
+            var document = document
+            if document.personIDs.isEmpty { document.personIDs = [owner] }
+            return document
+        })
     }
 
     mutating func setArchived(_ isArchived: Bool, forDocument id: UUID) {
@@ -500,27 +459,6 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
     mutating func setTitle(_ title: String?, forDocument id: UUID) {
         guard let index = documents.firstIndex(where: { $0.id == id }) else { return }
         documents[index].title = title?.nilIfEmpty
-    }
-
-    mutating func upsert(_ medicine: Medicine) {
-        if let index = firstAidKit.medicines.firstIndex(where: { $0.id == medicine.id }) {
-            firstAidKit.medicines[index] = medicine
-        } else {
-            firstAidKit.medicines.append(medicine)
-        }
-    }
-
-    mutating func removeMedicine(id: UUID) {
-        firstAidKit.medicines.removeAll { $0.id == id }
-    }
-
-    mutating func setHidden(_ isHidden: Bool, forKind kind: MedicineKind) {
-        if isHidden {
-            guard !firstAidKit.hiddenKinds.contains(kind) else { return }
-            firstAidKit.hiddenKinds.append(kind)
-        } else {
-            firstAidKit.hiddenKinds.removeAll { $0 == kind }
-        }
     }
 
     mutating func attach(_ reference: DocumentReference, to eventID: UUID) {
@@ -585,34 +523,83 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
     // MARK: - Tolerant decoding
 
     private enum CodingKeys: String, CodingKey {
-        case formatVersion, archiveID, createdAt, patient
+        case formatVersion, archiveID, createdAt, people
         case documents, events, doctors, facilities, tags
-        case firstAidKit
+        case proposals, reportTranslations, firstAidKit
     }
 
     /// Version 1 kept documents inside events, plus a short-lived
-    /// `unfiledDocuments` list at the top level.
+    /// `unfiledDocuments` list at the top level. Versions 1 and 2 kept one
+    /// `patient` where format 3 keeps `people`.
     private enum LegacyCodingKeys: String, CodingKey {
         case unfiledDocuments
+        case patient
+    }
+
+    /// The format a file says it is in, without reading the rest of it. A file
+    /// that does not say is older than the field.
+    static func formatVersion(of data: Data) -> Int? {
+        struct Probe: Decodable { var formatVersion: Int? }
+        guard let probe = try? JSONDecoder().decode(Probe.self, from: data) else { return nil }
+        return probe.formatVersion ?? 1
     }
 
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        formatVersion = c.value(.formatVersion, or: Archive.currentFormatVersion)
+        // A file without the field predates it; one with it says what it is.
+        let storedVersion = c.value(.formatVersion, or: 1)
+        formatVersion = storedVersion
         archiveID = c.value(.archiveID, or: UUID())
         createdAt = c.value(.createdAt, or: .now)
-        patient = c.value(.patient, or: Patient())
+        let legacy = try? decoder.container(keyedBy: LegacyCodingKeys.self)
+        let stored: [Person] = c.value(.people, or: [])
+        people = stored.isEmpty ? [legacy?.value(.patient, or: Person()) ?? Person()] : stored
         events = c.value(.events, or: [])
         doctors = c.value(.doctors, or: [])
         facilities = c.value(.facilities, or: [])
         tags = c.value(.tags, or: [])
+        proposals = c.value(.proposals, or: [])
+        reportTranslations = c.value(.reportTranslations, or: [])
         documents = c.value(.documents, or: [])
         firstAidKit = c.value(.firstAidKit, or: FirstAidKit())
 
-        let legacy = try? decoder.container(keyedBy: LegacyCodingKeys.self)
         let unfiled: [StoredDocument] = legacy?.value(.unfiledDocuments, or: []) ?? []
 
         migrateDocumentsIntoLibrary(alsoAdopting: unfiled)
+        if storedVersion < 3 { upgradeToFormat3() }
+        if storedVersion < 4 { upgradeToFormat4() }
+        formatVersion = Archive.currentFormatVersion
+    }
+
+    /// Format 2 → 3, in memory. The single patient is already the first person.
+    ///
+    /// - every record and document is that person's;
+    /// - every record is confirmed and made by hand — that is how format 2 was
+    ///   written (the defaults `MedicalEvent` decodes with);
+    /// - lab tables become observations (`MedicalEvent.convertLabTables`); the
+    ///   rest stay tables;
+    /// - the first aid kit is carried over as it is, though 2.0 has no screen
+    ///   for it (DECISIONS п. 6).
+    ///
+    /// Only for files older than format 3: in a format 3 file a table is a table
+    /// because someone kept it one.
+    private mutating func upgradeToFormat3() {
+        giveUnownedToPrimaryPerson()
+        for index in events.indices {
+            events[index].convertLabTables()
+        }
+    }
+
+    /// Every record and document nobody has been named for becomes the first
+    /// person's. For archives assembled in one go — a format 2 file, the demo.
+    mutating func giveUnownedToPrimaryPerson() {
+        let owner = primaryPersonID
+        for index in events.indices where events[index].personID == nil {
+            events[index].personID = owner
+        }
+        for index in documents.indices where documents[index].personIDs.isEmpty {
+            documents[index].personIDs = [owner]
+        }
     }
 
     /// Lifts documents that older archives stored inside events into the
@@ -644,7 +631,5 @@ nonisolated struct Archive: Codable, Sendable, Hashable {
         for index in events.indices {
             events[index].attachments.removeAll { !known.contains($0.documentID) }
         }
-
-        formatVersion = Archive.currentFormatVersion
     }
 }

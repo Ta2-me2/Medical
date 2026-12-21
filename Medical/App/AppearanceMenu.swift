@@ -18,7 +18,7 @@ struct AppearanceMenu: View {
         Button {
             isPresented.toggle()
         } label: {
-            Image(systemName: "slider.horizontal.3")
+            Label("Appearance", systemImage: "slider.horizontal.3").labelStyle(.iconOnly)
         }
         .help("Appearance")
         .popover(isPresented: $isPresented, arrowEdge: .bottom) {
@@ -89,8 +89,8 @@ struct AppearanceMenu: View {
             }
         }
         .buttonStyle(.plain)
-        .help("\(choice.title) icon")
-        .accessibilityLabel("\(choice.title) app icon")
+        .help(Text(choice.title))
+        .accessibilityLabel(Text(choice.title))
     }
 }
 
@@ -98,5 +98,5 @@ struct AppearanceMenu: View {
 /// cannot open two different windows by disagreeing about a string.
 enum AboutWindow {
     static let id = "about"
-    static let title = "About Medical"
+    static let title: LocalizedStringResource = "About Medical"
 }

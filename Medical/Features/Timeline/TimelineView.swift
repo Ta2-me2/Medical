@@ -9,10 +9,10 @@ struct TimelineView: View {
     @State private var visibleYears: Set<Int> = []
 
     var body: some View {
-        let groups = model.groups(from: store.archive)
+        let groups = model.groups(from: store.shown)
 
         Group {
-            if store.archive.isEmpty {
+            if store.shown.isEmpty {
                 emptyArchive
             } else if groups.isEmpty {
                 filteredToNothing
@@ -21,11 +21,21 @@ struct TimelineView: View {
             }
         }
         .background(Palette.page)
-        .navigationTitle("Timeline")
+        .navigationTitle("History")
         .toolbar { filterMenu }
         .onAppear {
+            takePendingCategory()
             if model.activeYear == nil { model.activeYear = groups.first?.year }
         }
+    }
+
+    /// The Summary asks for one category: its vaccinations are all here.
+    private func takePendingCategory() {
+        guard let category = router.pendingHistoryCategory else { return }
+        router.pendingHistoryCategory = nil
+        model.clearFilter()
+        model.categories.only(category)
+        model.activeYear = model.groups(from: store.shown).first?.year
     }
 
     // MARK: - Content
@@ -107,7 +117,7 @@ struct TimelineView: View {
             .buttonStyle(.plain)
             .padding(.bottom, Metrics.rowSpacing)
             .contextMenu {
-                Button(event.isPinned ? "Unpin" : "Pin to Dashboard") {
+                Button(event.isPinned ? "Unpin" : "Pin to Summary") {
                     store.update { $0.setPinned(!event.isPinned, forEvent: event.id) }
                 }
                 Divider()
@@ -156,15 +166,17 @@ struct TimelineView: View {
             Menu {
                 FilterSection(
                     title: "Statuses",
+                    allTitle: "All Statuses",
                     options: EventStatus.allCases,
-                    label: \.title,
+                    label: { $0.title.localized() },
                     filter: $model.statuses
                 )
 
                 FilterSection(
                     title: "Categories",
+                    allTitle: "All Categories",
                     options: EventCategory.allCases,
-                    label: \.title,
+                    label: \.localizedTitle,
                     symbol: \.symbol,
                     filter: $model.categories
                 )
@@ -184,7 +196,7 @@ struct TimelineView: View {
     private var emptyArchive: some View {
         ArchiveEmptyState(
             title: "No History Yet",
-            message: "Every document you import becomes an event here, in the year it happened.",
+            message: "Visits, tests and operations appear here, each in the year it happened.",
             symbol: "calendar",
             actionTitle: "New Medical Record",
             action: { router.newRecord() }
@@ -194,7 +206,7 @@ struct TimelineView: View {
     private var filteredToNothing: some View {
         ArchiveEmptyState(
             title: "Nothing Matches This Filter",
-            message: "Your archive has events, but none that match what you are showing.",
+            message: "There are records, but none with these statuses or categories.",
             symbol: "line.3.horizontal.decrease.circle",
             actionTitle: "Show Everything",
             action: { model.clearFilter() }
@@ -213,9 +225,9 @@ struct YearHeader: View {
             Text(String(year))
                 .font(.title2.weight(.semibold))
                 .monospacedDigit()
-            Text("\(count) \(count == 1 ? "event" : "events")")
+            Text("\(count) records")
                 .font(.caption)
-                .foregroundStyle(Palette.tertiaryText)
+                .foregroundStyle(Palette.secondaryText)
             Spacer(minLength: 0)
         }
         .padding(.top, 20)

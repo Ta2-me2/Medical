@@ -24,9 +24,9 @@ struct DocumentRow: View {
                         Text("·")
                         // The pages this record is about, called out because on
                         // a ninety-page card they are the whole point.
-                        Text(pages.sentenceText)
+                        Text(pages.localizedText)
                             .foregroundStyle(Palette.secondaryText)
-                    } else if let count = document.formattedPageCount {
+                    } else if let count = document.pageCountText {
                         Text("·")
                         Text(count)
                     }
@@ -38,7 +38,7 @@ struct DocumentRow: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(Palette.tertiaryText)
+                .foregroundStyle(Palette.secondaryText)
             }
 
             Spacer(minLength: 8)
@@ -48,51 +48,5 @@ struct DocumentRow: View {
                 .foregroundStyle(Palette.tertiaryText)
         }
         .contentShape(.rect)
-    }
-}
-
-/// A document as a tile, with a real preview of the page.
-struct DocumentTile: View {
-    let record: DocumentRecord
-    let url: URL
-    var isSelected: Bool
-
-    var body: some View {
-        VStack(spacing: 8) {
-            DocumentThumbnail(document: record.document, url: url)
-                .overlay(alignment: .topTrailing) {
-                    // A dot rather than a chip: at thumbnail size a word would
-                    // cover the page it is describing.
-                    if record.status != .used {
-                        Circle()
-                            .fill(record.status == .notProcessed ? Palette.warning : Palette.secondaryText)
-                            .frame(width: 8, height: 8)
-                            .padding(6)
-                    }
-                }
-
-            VStack(spacing: 2) {
-                Text(record.document.displayName)
-                    .font(.caption)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-
-                Text(subtitle)
-                    .font(.caption2)
-                    .foregroundStyle(record.isUsed ? Palette.tertiaryText : Palette.warning)
-            }
-            .frame(width: 150)
-        }
-        .padding(8)
-        .background {
-            RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                .fill(isSelected ? Palette.selection.opacity(0.14) : .clear)
-        }
-        .contentShape(.rect)
-    }
-
-    private var subtitle: String {
-        if let date = record.date { return date.medium }
-        return record.status.title
     }
 }

@@ -42,7 +42,7 @@ let document = StoredDocument(
 )
 
 var archive = Archive()
-archive.patient = Patient(
+archive.patient = Person(
     fullName: "Test Patient",
     dateOfBirth: Date(timeIntervalSince1970: 0),
     bloodType: .aPositive,
@@ -67,64 +67,36 @@ var event = MedicalEvent(
     summary: "Everything within range except the flagged rows."
 )
 event.attachments = [DocumentReference(documentID: document.id, pages: PageSelection.parse("2-3")!)]
-event.tables = [lab]
+// Stored as observations, as the record screen stores it; the report draws
+// them back as a table.
+event.saveResultTable(lab)
 archive.upsert(event)
+
+var draft = MedicalEvent(
+    state: .draft,
+    source: .assistant("Claude"),
+    date: DateValue(Date(timeIntervalSince1970: 1_300_000_000), precision: .day),
+    title: "Unchecked draft record"
+)
+draft.summary = "Read off a scan and not yet checked."
+archive.upsert(draft)
 
 // MARK: - Doctor Report
 
 section("Doctor Report")
 
-let reportZip = root.appending(path: "Doctor Report.zip")
-let report = DoctorReport(libraryURL: library)
-try report.write(archive, request: DoctorReportRequest(), to: reportZip)
-
-check("a zip was produced", FileManager.default.fileExists(atPath: reportZip.path(percentEncoded: false)))
-
-let unpacked = root.appending(path: "unpacked", directoryHint: .isDirectory)
-try Zip.expand(archive: reportZip, into: unpacked)
-
-let payload = unpacked.appending(path: "Doctor Report", directoryHint: .isDirectory)
-let reportPDF = payload.appending(path: "Doctor Report.pdf")
-check("the report PDF is inside", FileManager.default.fileExists(atPath: reportPDF.path(percentEncoded: false)))
-check(
-    "the read me is inside",
-    FileManager.default.fileExists(atPath: payload.appending(path: "Read Me.txt").path(percentEncoded: false))
-)
-
-if let rendered = PDFDocument(url: reportPDF) {
-    // Forty table rows cannot fit on one page: the table must have broken across.
-    check("the report paginated", rendered.pageCount >= 2)
-
-    let text = (0..<rendered.pageCount).compactMap { rendered.page(at: $0)?.string }.joined(separator: "\n")
-    check("the patient is named", text.contains("Test Patient"))
-    check("the alert is carried", text.contains("Severe penicillin allergy"))
-    check("the chronology is there", text.contains("Chronology"))
-    check("the record title is there", text.contains("Annual blood panel"))
-    check("the table header is there", text.contains("Reference"))
-    check("the first table row is there", text.contains("Analyte 1"))
-    check("the last table row is there", text.contains("Analyte 40"))
-    check("a broken table repeats its header", text.components(separatedBy: "Reference").count - 1 >= 2)
-    check("the cited pages are named", text.contains("pages 2–3"))
-    check("the text is selectable, not an image", text.count > 400)
-} else {
-    check("the report PDF could be opened", false)
-}
-
-let sources = payload.appending(path: "Source Documents", directoryHint: .isDirectory)
-let sourceFiles = ((try? FileManager.default.contentsOfDirectory(atPath: sources.path(percentEncoded: false))) ?? [])
-    .filter { $0.hasSuffix(".pdf") }
-check("one source file was written", sourceFiles.count == 1)
-
-if let first = sourceFiles.first {
-    check("its name says which pages", first.contains("2-3"))
-    let extracted = PDFDocument(url: sources.appending(path: first))
-    check("only the cited pages were copied", extracted?.pageCount == 2)
-    let extractedText = (0..<(extracted?.pageCount ?? 0))
-        .compactMap { extracted?.page(at: $0)?.string }.joined()
-    check("they are the right pages", extractedText.contains("Card page 2") && extractedText.contains("Card page 3"))
-    check("and no others", !extractedText.contains("Card page 5"))
-}
-
+// What the report says is checked in ReportChecks.swift (run.sh); here only
+// that it comes out of a library on disk.
+let reportPDF = root.appending(path: "Doctor Report.pdf")
+var request = DoctorReportRequest()
+request.sections.insert(.originals)
+try DoctorReport(libraryURL: library).write(archive, request: request, to: reportPDF)
+let rendered = PDFDocument(url: reportPDF)
+let text = (0..<(rendered?.pageCount ?? 0)).compactMap { rendered?.page(at: $0)?.string }.joined(separator: "\n")
+check("the patient is named", text.contains("Test Patient"))
+check("a draft is left out", !text.contains("Unchecked draft record"))
+check("the last table row is there", text.contains("Analyte 40"))
+check("the cited pages are in it, and no others", text.contains("Card page 2") && text.contains("Card page 3") && !text.contains("Card page 5"))
 check("the original was not touched", PDFDocument(url: sourcePDF)?.pageCount == 10)
 
 // MARK: - Library backup
@@ -155,7 +127,8 @@ check(
 
 let summary = LibraryBackup.inspect(restored)
 check("the backup describes itself", summary?.patientName == "Test Patient")
-check("with the right counts", summary?.eventCount == 1 && summary?.documentCount == 1)
+// A backup carries everything, the draft included.
+check("with the right counts", summary?.eventCount == 2 && summary?.documentCount == 1)
 
 // Restoring twice must not overwrite the first restore.
 let second = try LibraryBackup.restore(from: backup, into: restoreParent)

@@ -16,6 +16,16 @@ nonisolated enum Zip {
         ])
     }
 
+    /// The folder's contents at the top of the zip, without the folder itself.
+    static func compress(contentsOf folder: URL, to destination: URL) throws {
+        try? FileManager.default.removeItem(at: destination)
+        try run([
+            "-c", "-k", "--norsrc", "--noextattr",
+            folder.path(percentEncoded: false),
+            destination.path(percentEncoded: false),
+        ])
+    }
+
     static func expand(archive: URL, into folder: URL) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try run([
@@ -39,7 +49,7 @@ nonisolated enum Zip {
 
         guard process.terminationStatus == 0 else {
             let message = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines)
-            throw ArchiveError.importFailed(message?.nilIfEmpty ?? "The archive could not be created.")
+            throw ArchiveError.importFailed(message?.nilIfEmpty ?? String(localized: "The archive could not be created."))
         }
     }
 }
@@ -58,7 +68,7 @@ nonisolated struct LibraryBackup: Sendable {
     /// Writes the entire library to a single zip.
     static func export(from library: URL, to destination: URL) throws {
         guard FileManager.default.fileExists(atPath: library.path(percentEncoded: false)) else {
-            throw ArchiveError.libraryUnavailable("There is nothing at \(library.path(percentEncoded: false)).")
+            throw ArchiveError.libraryUnavailable(String(localized: "There is nothing at \(library.path(percentEncoded: false))."))
         }
         try Zip.compress(folder: library, to: destination)
     }
@@ -96,7 +106,7 @@ nonisolated struct LibraryBackup: Sendable {
 
         guard let library = locateLibrary(under: staging) else {
             throw ArchiveError.corruptArchive(
-                "That backup does not contain \(requiredFile)."
+                String(localized: "That backup does not contain \(requiredFile).")
             )
         }
 

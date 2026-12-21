@@ -6,15 +6,93 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		ABCD00000000000000000024 /* medical-mcp in Embed Server */ = {isa = PBXBuildFile; fileRef = ABCD00000000000000000021 /* medical-mcp */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		ABCD00000000000000000026 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = ABCD00000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ABCD00000000000000000020;
+			remoteInfo = "medical-mcp";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		ABCD00000000000000000025 /* Embed Server */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 6;
+			files = (
+				ABCD00000000000000000024 /* medical-mcp in Embed Server */,
+			);
+			name = "Embed Server";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		ABCD00000000000000000004 /* Medical.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Medical.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		ABCD00000000000000000021 /* medical-mcp */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "medical-mcp"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		ABCD0000000000000000002A /* Exceptions for "Medical" folder in "medical-mcp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Model/Archive.swift",
+				"Model/AssistantChange.swift",
+				"Model/BoosterSchedule.swift",
+				"Model/CareOrders.swift",
+				"Model/DoctorSummary.swift",
+				"Model/ReportLabels.swift",
+				"Model/ReportTranslation.swift",
+				"Model/Clinical.swift",
+				"Model/DateValue.swift",
+				"Model/DocumentStatus.swift",
+				"Model/EventCategory.swift",
+				"Model/EventStatus.swift",
+				"Model/Family.swift",
+				"Model/Foundation+Support.swift",
+				"Model/LabObservation.swift",
+				"Model/MedicalEvent.swift",
+				"Model/Medicine.swift",
+				"Model/ArchiveDigest.swift",
+				"Model/Note.swift",
+				"Model/NumberMask.swift",
+				"Model/PageSelection.swift",
+				"Model/People.swift",
+				"Model/Person.swift",
+				"Model/Provenance.swift",
+				"Model/ResultTable.swift",
+				"Model/LabTests.swift",
+				"Model/Review.swift",
+				"Model/Specialty.swift",
+				"Model/StoredDocument.swift",
+				"Model/Vaccination.swift",
+				"Persistence/ArchiveLocation.swift",
+				"Persistence/AssistantQueue.swift",
+			);
+			target = ABCD00000000000000000020 /* medical-mcp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		ABCD00000000000000000005 /* Medical */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (); path = Medical; sourceTree = "<group>"; };
+		ABCD00000000000000000005 /* Medical */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (ABCD0000000000000000002A /* Exceptions for "Medical" folder in "medical-mcp" target */, ); path = Medical; sourceTree = "<group>"; };
+		ABCD00000000000000000022 /* MedicalMCP */ = {isa = PBXFileSystemSynchronizedRootGroup; path = MedicalMCP; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		ABCD00000000000000000028 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		ABCD00000000000000000008 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -29,6 +107,7 @@
 			isa = PBXGroup;
 			children = (
 				ABCD00000000000000000005 /* Medical */,
+				ABCD00000000000000000022 /* MedicalMCP */,
 				ABCD00000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -37,6 +116,7 @@
 			isa = PBXGroup;
 			children = (
 				ABCD00000000000000000004 /* Medical.app */,
+				ABCD00000000000000000021 /* medical-mcp */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -51,10 +131,12 @@
 				ABCD00000000000000000007 /* Sources */,
 				ABCD00000000000000000008 /* Frameworks */,
 				ABCD00000000000000000009 /* Resources */,
+				ABCD00000000000000000025 /* Embed Server */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				ABCD00000000000000000027 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				ABCD00000000000000000005 /* Medical */,
@@ -65,6 +147,27 @@
 			productName = Medical;
 			productReference = ABCD00000000000000000004 /* Medical.app */;
 			productType = "com.apple.product-type.application";
+		};
+		ABCD00000000000000000020 /* medical-mcp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ABCD0000000000000000002D /* Build configuration list for PBXNativeTarget "medical-mcp" */;
+			buildPhases = (
+				ABCD00000000000000000029 /* Sources */,
+				ABCD00000000000000000028 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				ABCD00000000000000000022 /* MedicalMCP */,
+			);
+			name = "medical-mcp";
+			packageProductDependencies = (
+			);
+			productName = "medical-mcp";
+			productReference = ABCD00000000000000000021 /* medical-mcp */;
+			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
 
@@ -79,6 +182,9 @@
 					ABCD00000000000000000006 = {
 						CreatedOnToolsVersion = 26.6;
 					};
+					ABCD00000000000000000020 = {
+						CreatedOnToolsVersion = 27.3;
+					};
 				};
 			};
 			buildConfigurationList = ABCD00000000000000000010 /* Build configuration list for PBXProject "Medical" */;
@@ -87,6 +193,7 @@
 			knownRegions = (
 				en,
 				Base,
+				ru,
 			);
 			mainGroup = ABCD00000000000000000002;
 			minimizedProjectReferenceProxies = 1;
@@ -96,6 +203,7 @@
 			projectRoot = "";
 			targets = (
 				ABCD00000000000000000006 /* Medical */,
+				ABCD00000000000000000020 /* medical-mcp */,
 			);
 		};
 /* End PBXProject section */
@@ -118,7 +226,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		ABCD00000000000000000029 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		ABCD00000000000000000027 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = ABCD00000000000000000020 /* medical-mcp */;
+			targetProxy = ABCD00000000000000000026 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		ABCD00000000000000000011 /* Debug */ = {
@@ -185,7 +308,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -198,7 +321,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.medicalid.app;
 				PRODUCT_NAME = Medical;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -214,7 +337,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -227,11 +350,37 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 2.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.medicalid.app;
 				PRODUCT_NAME = Medical;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		ABCD0000000000000000002B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		ABCD0000000000000000002C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 			};
 			name = Release;
 		};
@@ -252,6 +401,15 @@
 			buildConfigurations = (
 				ABCD00000000000000000014 /* Debug */,
 				ABCD00000000000000000015 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		ABCD0000000000000000002D /* Build configuration list for PBXNativeTarget "medical-mcp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ABCD0000000000000000002B /* Debug */,
+				ABCD0000000000000000002C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

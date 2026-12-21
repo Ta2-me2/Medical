@@ -1,0 +1,1890 @@
+{
+  "archiveID" : "8919A982-2D46-4AE1-AEAC-1A003889D7AD",
+  "createdAt" : "2026-10-08T08:34:10Z",
+  "doctors" : [
+    {
+      "id" : "BB8F2AFE-6682-437D-BBF1-2C820CD13A37",
+      "name" : "Dr. Marta Silva",
+      "specialty" : "cardiology"
+    },
+    {
+      "id" : "FF671DC4-8A8D-4E7F-AA14-D950949AF6FC",
+      "name" : "Dr. Helen Carter",
+      "specialty" : "generalPractice"
+    },
+    {
+      "id" : "D7057AE9-2083-4B38-9337-8113D679B150",
+      "name" : "Dr. Owen Hale",
+      "specialty" : "orthopedics"
+    },
+    {
+      "id" : "7B2067DC-602F-4768-8A76-1B1BE1BF6A24",
+      "name" : "Dr. Alan Reed",
+      "specialty" : "dermatology"
+    }
+  ],
+  "documents" : [
+    {
+      "byteSize" : 15848,
+      "contentHash" : "56b6c1c1b65017a52c014e0d8b2da763a84008ba58b326964acfdbac7a79f325",
+      "id" : "C0F803E3-2237-4A14-AF15-1E010D1CBC73",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "childhood-vaccination-record.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2004/c0f803e3-childhood-vaccination-record.pdf",
+      "title" : "Childhood vaccination record"
+    },
+    {
+      "byteSize" : 15497,
+      "contentHash" : "b5d305185cf1ed648cf573d77222105d137c60cadaf3cb1d8024fb88229f20ac",
+      "id" : "0483A590-8F5B-42DD-AC1A-828D2C71BCAC",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "recurrent-tonsillitis-consultation.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2007/0483a590-recurrent-tonsillitis-consultation.pdf",
+      "title" : "Recurrent tonsillitis consultation"
+    },
+    {
+      "byteSize" : 16933,
+      "contentHash" : "d4bf4d8b69ca119e295db3dd7167525c672e59f59e8337ab368877ec39460928",
+      "id" : "0BC1C355-A928-40DE-B84C-549DB2FAA441",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "spirometry-and-asthma-diagnosis.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2009/0bc1c355-spirometry-and-asthma-diagnosis.pdf",
+      "title" : "Spirometry and asthma diagnosis"
+    },
+    {
+      "byteSize" : 15590,
+      "contentHash" : "cdde22679bd1fb4cb857d5b0ab972a04ce7b41499453c99639e393a368abfe24",
+      "id" : "5232CDF3-CF2B-415C-8465-A38A1DD93B35",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "annual-blood-panel.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2011/5232cdf3-annual-blood-panel.pdf",
+      "title" : "Annual blood panel"
+    },
+    {
+      "byteSize" : 16192,
+      "contentHash" : "c1dfb1a10ba7fec6954a81f3fd4fadc4a1796c810e0117280e0389043a620403",
+      "id" : "CE01E68E-3826-4D8E-8FA3-C354A684C7EE",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "medical-certificate-for-relocation.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2013/ce01e68e-medical-certificate-for-relocation.pdf",
+      "title" : "Medical certificate for relocation"
+    },
+    {
+      "byteSize" : 15022,
+      "contentHash" : "4d80310f4cfef403af4de4612e61bdb0113aedf36c0dcff75795b887b68520d5",
+      "id" : "308FF200-FF1F-43AE-8BCC-DA7DDBF92D3D",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "new-patient-intake.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2014/308ff200-new-patient-intake.pdf",
+      "title" : "New patient intake"
+    },
+    {
+      "byteSize" : 15962,
+      "contentHash" : "6053031b97e5ff26290812b4242f6d9e36b529080270d0f6c560d16525631d1f",
+      "id" : "03BA8B7E-0FA0-4BAC-8B23-B270FC5CF5E0",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "root-canal-treatment-tooth-36.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2015/03ba8b7e-root-canal-treatment-tooth-36.pdf",
+      "title" : "Root canal treatment, tooth 36"
+    },
+    {
+      "byteSize" : 15364,
+      "contentHash" : "39fd7027327285e91baeb30920abb4f043f379cf4e13b0163f85dec0dc2a8ab6",
+      "id" : "E6A12CBD-EAB6-4538-ABC9-0BDF5203FC5D",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "mri-of-the-left-knee.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2016/e6a12cbd-mri-of-the-left-knee.pdf",
+      "title" : "MRI of the left knee"
+    },
+    {
+      "byteSize" : 16423,
+      "contentHash" : "5b213e0324ae916b2d22383dec479892e526d16d675da2b5185248ca6e1bd198",
+      "id" : "1AC4AAE2-920F-40B5-BA5D-58413C3598B9",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "left-knee-arthroscopy.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2016/1ac4aae2-left-knee-arthroscopy.pdf",
+      "title" : "Left knee arthroscopy"
+    },
+    {
+      "byteSize" : 16086,
+      "contentHash" : "68c0677ea87145a1691df472b712dd0c4cc834f79fa8b4190f88ca5f79a11414",
+      "id" : "70E89DE5-2AEA-4B1C-B29D-E022EE3A70CF",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "annual-check-up.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2018/70e89de5-annual-check-up.pdf",
+      "title" : "Annual check-up"
+    },
+    {
+      "byteSize" : 15823,
+      "contentHash" : "ca5933f115b16f237b049035725e36ee4198ab9bb27d5078aad7d0fbf9a9ca5e",
+      "id" : "03165708-32B8-4956-AA53-C3D05C30931B",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "mole-mapping.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2019/03165708-mole-mapping.pdf",
+      "title" : "Mole mapping"
+    },
+    {
+      "byteSize" : 15752,
+      "contentHash" : "00865e0c9521f5a91e8a5209f26ca75c36ff4199e315eb3e3617242488590d21",
+      "id" : "A914F992-BC9E-4C82-A5D1-A76D9662860E",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "covid-19-vaccination.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2021/a914f992-covid-19-vaccination.pdf",
+      "title" : "COVID-19 Vaccination"
+    },
+    {
+      "byteSize" : 15448,
+      "contentHash" : "9d1ddae717253b7fee1036e5cbf9d57fcf0a4d7629d5321dd1297124ababb612",
+      "id" : "D0DFFD1D-B1DD-493C-BB37-40426961991B",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "covid-19-vaccination.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2021/d0dffd1d-covid-19-vaccination.pdf",
+      "title" : "COVID-19 Vaccination"
+    },
+    {
+      "byteSize" : 17309,
+      "contentHash" : "7c83a7a60bcf4efc885f32c1baacd83d7ef22e23754b77864eb5b41fab2758b0",
+      "id" : "0D346927-3358-4261-8EAA-341E6A20B89C",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "emergency-department-asthma-exacerbation.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2022/0d346927-emergency-department-asthma-exacerbation.pdf",
+      "title" : "Emergency department — asthma exacerbation"
+    },
+    {
+      "byteSize" : 16038,
+      "contentHash" : "0b730aac98bf8725b8f9ccc0f4f193ffc91e028610cd47acf9c0d3ff2c3080bf",
+      "id" : "EF23742F-7733-4767-A041-8C2C77420270",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "blood-panel-and-vitamin-d.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2023/ef23742f-blood-panel-and-vitamin-d.pdf",
+      "title" : "Blood panel and vitamin D"
+    },
+    {
+      "byteSize" : 16749,
+      "contentHash" : "1b3cc5c8446bc0fb3616ccca7e2e7a354baaafe8af02a623e47232c12a5779e6",
+      "id" : "9A29E2A8-A92E-4D6D-B6D2-E77CFF59E36A",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "cardiology-consultation.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2024/9a29e2a8-cardiology-consultation.pdf",
+      "title" : "Cardiology consultation"
+    },
+    {
+      "byteSize" : 16127,
+      "contentHash" : "627199c54ac1b5271474e0de74eee562fe60a0c6d9ffc25a0edb6f3fe8477678",
+      "id" : "625B6557-B9E7-403B-89F3-4E26CD87A492",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "24-hour-holter-monitoring.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2024/625b6557-24-hour-holter-monitoring.pdf",
+      "title" : "24-hour Holter monitoring"
+    },
+    {
+      "byteSize" : 15952,
+      "contentHash" : "d5a43c8a93fa79b5efca28e5e2966f879918cb5ce06372260bde466edb512422",
+      "id" : "21A5094B-C9CF-4943-90AB-D0ABFBF98CC3",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "seasonal-influenza-vaccination.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2025/21a5094b-seasonal-influenza-vaccination.pdf",
+      "title" : "Seasonal influenza vaccination"
+    },
+    {
+      "byteSize" : 16247,
+      "contentHash" : "0259353b49575f47b0b037f1878532e8d506a8ff4f0eb96d92423eda6779b28e",
+      "id" : "502FC265-9445-4E5B-A259-7FAC4720F3CF",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "annual-check-up.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2026/502fc265-annual-check-up.pdf",
+      "title" : "Annual check-up"
+    },
+    {
+      "byteSize" : 16348,
+      "contentHash" : "fb82c6066badd3bdc705e61d5781162f3678ab5d3ec5c015a3e7bade0991056b",
+      "id" : "5CA210F5-273D-405B-9C4E-DDD905AF8D6C",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "repeat-prescription-inhaled-therapy.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2026/5ca210f5-repeat-prescription-inhaled-therapy.pdf",
+      "title" : "Repeat prescription, inhaled therapy"
+    },
+    {
+      "byteSize" : 12330,
+      "contentHash" : "a383095da14e3094cd9d5d922bf2e4e266af8a959d264a71858d688954f5f2fb",
+      "id" : "FF77F4CA-2511-403C-B2B7-43A418608C60",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "scanned-referral-letter.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2026/ff77f4ca-scanned-referral-letter.pdf",
+      "title" : "Scanned referral letter"
+    },
+    {
+      "byteSize" : 12870,
+      "contentHash" : "574be3d7559b1175ed297dbb594530298585ee16039e5a52ce21fc890d91ecb6",
+      "id" : "F00470E3-E121-4C55-A9DB-33E4C4BF4E08",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "pharmacy-receipt-2026.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2026/f00470e3-pharmacy-receipt-2026.pdf",
+      "title" : "Pharmacy receipt 2026"
+    },
+    {
+      "byteSize" : 12696,
+      "contentHash" : "fce7e5a511e2a71bc6831105f071fc114bc81c87bc82f90498b347b949ad72f4",
+      "id" : "09FD3EAB-A28D-47B2-80DC-54C682204078",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : true,
+      "kind" : "pdf",
+      "originalFilename" : "health-visitor-notes-1992.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2019/09fd3eab-health-visitor-notes-1992.pdf",
+      "title" : "Health visitor notes 1992"
+    },
+    {
+      "byteSize" : 13044,
+      "contentHash" : "25b0a6f1b253076f12da92d54383ac13cc192c62428f85e9a977f1c7e64beeb3",
+      "id" : "E23C6AB6-C08D-4D11-A56B-65352676C9F7",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : true,
+      "kind" : "pdf",
+      "originalFilename" : "insurance-policy-2019.pdf",
+      "pageCount" : 1,
+      "relativePath" : "Originals/2019/e23c6ab6-insurance-policy-2019.pdf",
+      "title" : "Insurance policy 2019"
+    },
+    {
+      "byteSize" : 120819,
+      "contentHash" : "7d0c6e25acccb4632825f31c06c12edee2824700a142c45b3824577f5cf7686f",
+      "id" : "5F6E4B96-A2ED-4B7B-B0A0-09BE30DD17ED",
+      "importedAt" : "2026-10-08T08:34:10Z",
+      "isArchived" : false,
+      "kind" : "pdf",
+      "originalFilename" : "childhood-medical-card.pdf",
+      "pageCount" : 90,
+      "relativePath" : "Originals/1998/5f6e4b96-childhood-medical-card.pdf",
+      "title" : "Childhood Medical Card"
+    }
+  ],
+  "events" : [
+    {
+      "attachments" : [
+        {
+          "documentID" : "C0F803E3-2237-4A14-AF15-1E010D1CBC73",
+          "id" : "8A82194C-629B-46CA-86FA-02FF64CED2AB",
+          "pages" : ""
+        }
+      ],
+      "category" : "vaccination",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2004-01-01",
+        "precision" : "year"
+      },
+      "diagnoses" : [
+
+      ],
+      "facilityID" : "2563494A-2D3D-4B09-913B-4B4110C78B96",
+      "id" : "C80B64AF-BFBF-4220-8460-69F0B4FB0FA1",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+        {
+          "body" : "Only the year is legible on the original stamp.",
+          "createdAt" : "2003-12-31T20:00:00Z",
+          "id" : "A36574F6-D046-4DFD-B289-2167376060A9",
+          "updatedAt" : "2003-12-31T20:00:00Z"
+        }
+      ],
+      "specialty" : "pediatrics",
+      "status" : "normal",
+      "summary" : "Consolidated vaccination card issued by the school medical office. Covers routine childhood immunisation completed between 1991 and 2004.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Childhood vaccination record",
+      "translations" : {
+        "es" : "Cartilla de vacunación consolidada, emitida por el servicio médico escolar."
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+        {
+          "batchNumber" : "K-1147",
+          "booster" : {
+            "afterMonths" : 120
+          },
+          "certificateDocumentID" : "C0F803E3-2237-4A14-AF15-1E010D1CBC73",
+          "dose" : "Booster",
+          "id" : "1124C123-1CB9-4961-A99F-9B56FF44A65D",
+          "manufacturer" : "Sanofi Pasteur",
+          "name" : "Diphtheria–Tetanus (Td)"
+        }
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "0483A590-8F5B-42DD-AC1A-828D2C71BCAC",
+          "id" : "5303442A-C9B7-4594-AA7C-F1068A4FC1C4",
+          "pages" : ""
+        }
+      ],
+      "category" : "consultation",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2007-03-01",
+        "precision" : "month"
+      },
+      "diagnoses" : [
+        {
+          "code" : "J35.0",
+          "id" : "FBCE7085-E906-47DA-8D5E-BDF96D5D49B4",
+          "name" : "Chronic tonsillitis",
+          "status" : "resolved"
+        }
+      ],
+      "doctorID" : "FF671DC4-8A8D-4E7F-AA14-D950949AF6FC",
+      "facilityID" : "2563494A-2D3D-4B09-913B-4B4110C78B96",
+      "id" : "530F9B81-4C10-4F18-AE0D-14774EB836A4",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "otolaryngology",
+      "status" : "normal",
+      "summary" : "Third episode within a year. Conservative management advised; tonsillectomy discussed but not indicated at this stage.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Recurrent tonsillitis consultation",
+      "translations" : {
+        "es" : "Tercer episodio en un año. Se recomienda tratamiento conservador."
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "0BC1C355-A928-40DE-B84C-549DB2FAA441",
+          "id" : "08BB8D51-8709-47C1-9F8C-BE516AC05A56",
+          "pages" : ""
+        }
+      ],
+      "category" : "diagnostics",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2009-11-12",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+        {
+          "code" : "J45.3",
+          "id" : "D3FFD660-7D3F-4B4F-888C-428AB27A0B93",
+          "name" : "Mild persistent asthma",
+          "status" : "chronic"
+        }
+      ],
+      "doctorID" : "FF671DC4-8A8D-4E7F-AA14-D950949AF6FC",
+      "facilityID" : "2563494A-2D3D-4B09-913B-4B4110C78B96",
+      "id" : "024221AA-3030-45A1-A965-2A86A210F08C",
+      "isPinned" : true,
+      "medications" : [
+        {
+          "dosage" : "160/4.5 µg",
+          "frequency" : "Twice daily",
+          "id" : "D663E0FF-5986-449D-B22F-AF19EA285380",
+          "isOngoing" : true,
+          "name" : "Budesonide/Formoterol"
+        }
+      ],
+      "notes" : [
+        {
+          "body" : "Start of long-term inhaled therapy. Peak flow diary recommended.",
+          "createdAt" : "2009-11-11T20:00:00Z",
+          "id" : "CFBD3105-1F99-4160-9069-47CC416C1608",
+          "updatedAt" : "2009-11-11T20:00:00Z"
+        }
+      ],
+      "specialty" : "pulmonology",
+      "status" : "significant",
+      "summary" : "Reduced FEV1 with significant bronchodilator reversibility. Mild persistent asthma confirmed.",
+      "tables" : [
+        {
+          "columns" : [
+            "Measure",
+            "Before",
+            "After bronchodilator",
+            "Predicted"
+          ],
+          "id" : "88FB4488-FF8E-4475-840E-58703C63400F",
+          "note" : "Reversibility confirms asthma. Original report in Spanish.",
+          "rows" : [
+            {
+              "cells" : [
+                "FEV1",
+                "2.94 L",
+                "3.51 L",
+                "4.05 L"
+              ],
+              "id" : "1A631239-EFCF-489D-8B36-ED5ABBA774CC",
+              "isAbnormal" : true
+            },
+            {
+              "cells" : [
+                "FVC",
+                "4.42 L",
+                "4.55 L",
+                "4.80 L"
+              ],
+              "id" : "165ED8F6-1746-49AB-ABCB-E41C5F6941DD",
+              "isAbnormal" : false
+            },
+            {
+              "cells" : [
+                "FEV1/FVC",
+                "66 %",
+                "77 %",
+                "> 75 %"
+              ],
+              "id" : "35C6A642-441E-445A-8722-D3BCC2AFE774",
+              "isAbnormal" : true
+            },
+            {
+              "cells" : [
+                "Reversibility",
+                "—",
+                "+19 %",
+                "> 12 % is significant"
+              ],
+              "id" : "D6633022-4B35-42E8-B08F-2FBF43BFB74E",
+              "isAbnormal" : false
+            }
+          ],
+          "title" : "Spirometry"
+        }
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Spirometry and asthma diagnosis",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "5232CDF3-CF2B-415C-8465-A38A1DD93B35",
+          "id" : "8BD98FEA-30C3-483F-B09A-797B1C8CAF25",
+          "pages" : ""
+        }
+      ],
+      "category" : "laboratory",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2011-06-03",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "doctorID" : "FF671DC4-8A8D-4E7F-AA14-D950949AF6FC",
+      "facilityID" : "2563494A-2D3D-4B09-913B-4B4110C78B96",
+      "id" : "8C6F7613-D445-466E-A631-E1EC16C9BCD5",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "generalPractice",
+      "status" : "normal",
+      "summary" : "Complete blood count, metabolic panel and lipid profile. All values within reference range.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Annual blood panel",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "CE01E68E-3826-4D8E-8FA3-C354A684C7EE",
+          "id" : "DC408BA0-C17D-4F7D-9FA2-F338021AC4CC",
+          "pages" : ""
+        }
+      ],
+      "category" : "certificate",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2013-09-02",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "doctorID" : "FF671DC4-8A8D-4E7F-AA14-D950949AF6FC",
+      "facilityID" : "2563494A-2D3D-4B09-913B-4B4110C78B96",
+      "id" : "8761CCE6-2B95-4D55-9930-B15832DA9056",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+        {
+          "body" : "Original in Spanish; certified translation attached to the same folder.",
+          "createdAt" : "2013-09-01T20:00:00Z",
+          "id" : "6F1C9663-6D9B-44B4-9D13-76668A514F83",
+          "updatedAt" : "2013-09-01T20:00:00Z"
+        }
+      ],
+      "specialty" : "generalPractice",
+      "status" : "normal",
+      "summary" : "General health certificate issued for immigration purposes. No communicable disease, vaccination record complete.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Medical certificate for relocation",
+      "translations" : {
+        "es" : "Certificado general de salud emitido para trámites de inmigración."
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "308FF200-FF1F-43AE-8BCC-DA7DDBF92D3D",
+          "id" : "12FC7773-9146-4D4A-8580-871209B0EEA1",
+          "pages" : ""
+        }
+      ],
+      "category" : "consultation",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2014-02-20",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+        {
+          "code" : "Z88.0",
+          "id" : "950F761B-F273-48E3-AFFC-8EF2718D6566",
+          "name" : "Penicillin hypersensitivity",
+          "status" : "chronic"
+        }
+      ],
+      "doctorID" : "FF671DC4-8A8D-4E7F-AA14-D950949AF6FC",
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "9889C967-0B78-4785-8634-58B824598319",
+      "isPinned" : true,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "generalPractice",
+      "status" : "significant",
+      "summary" : "First appointment after relocation. Full history taken, asthma therapy continued unchanged, allergy to penicillin documented.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "New patient intake",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "03BA8B7E-0FA0-4BAC-8B23-B270FC5CF5E0",
+          "id" : "5BBC2C82-3D3D-4488-981A-937C125CACA4",
+          "pages" : ""
+        }
+      ],
+      "category" : "dental",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2015-05-14",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "facilityID" : "4B0D28B1-618D-40C8-B2A8-05782D855186",
+      "id" : "CD39E857-370D-48F1-9358-FD173668528F",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "dentistry",
+      "status" : "normal",
+      "summary" : "Two-visit endodontic treatment with permanent composite restoration.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Root canal treatment, tooth 36",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "E6A12CBD-EAB6-4538-ABC9-0BDF5203FC5D",
+          "id" : "75E8CDF0-9AEB-4BE6-9413-1B8837D1E0B9",
+          "pages" : ""
+        }
+      ],
+      "category" : "imaging",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2016-04-08",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+        {
+          "code" : "S83.2",
+          "id" : "CD3A8C67-66C1-456A-9AC1-20B2C307A2AC",
+          "name" : "Medial meniscus tear",
+          "status" : "resolved"
+        }
+      ],
+      "doctorID" : "D7057AE9-2083-4B38-9337-8113D679B150",
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "A18CC274-9F88-4F8A-A78B-6CB879FC6485",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "orthopedics",
+      "status" : "significant",
+      "summary" : "Medial meniscus tear, posterior horn. Mild joint effusion. No ligament injury.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "MRI of the left knee",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "1AC4AAE2-920F-40B5-BA5D-58413C3598B9",
+          "id" : "ADF88815-942B-4659-925A-2DEBA1C11FD3",
+          "pages" : ""
+        }
+      ],
+      "category" : "surgery",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2016-05-03",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "doctorID" : "D7057AE9-2083-4B38-9337-8113D679B150",
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "694BED2E-30CC-46B6-B64E-BC78C3A8AD63",
+      "isPinned" : true,
+      "medications" : [
+        {
+          "dosage" : "400 mg",
+          "frequency" : "As needed, up to 3× daily",
+          "id" : "E5F6E195-6FBD-49A6-8C53-1F5EE3DA8201",
+          "isOngoing" : false,
+          "name" : "Ibuprofen"
+        }
+      ],
+      "notes" : [
+        {
+          "body" : "Cephalosporin used for prophylaxis — penicillin avoided. No reaction.",
+          "createdAt" : "2016-05-02T20:00:00Z",
+          "id" : "A145C04A-B2FD-4373-9E3A-A2698193367D",
+          "updatedAt" : "2016-05-02T20:00:00Z"
+        }
+      ],
+      "specialty" : "orthopedics",
+      "status" : "significant",
+      "summary" : "Arthroscopic partial medial meniscectomy under spinal anaesthesia. Uncomplicated. Discharged the same day.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Left knee arthroscopy",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+
+      ],
+      "category" : "consultation",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2016-06-21",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "doctorID" : "D7057AE9-2083-4B38-9337-8113D679B150",
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "37D00F11-EA82-472B-9731-1FDAD9C62737",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "orthopedics",
+      "status" : "normal",
+      "summary" : "Full range of motion restored. Physiotherapy completed. Return to running permitted after eight weeks.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Post-operative review",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "70E89DE5-2AEA-4B1C-B29D-E022EE3A70CF",
+          "id" : "4141E3EB-34F8-4FB1-80EB-E9103BEC3F88",
+          "pages" : ""
+        }
+      ],
+      "category" : "screening",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2018-10-30",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "doctorID" : "FF671DC4-8A8D-4E7F-AA14-D950949AF6FC",
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "C5E8D666-BE6C-4FF5-ACF5-EFF4C35E06E5",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "generalPractice",
+      "status" : "followUp",
+      "summary" : "Blood pressure 118/76. ECG normal. Asthma stable, no exacerbations in the past year.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Annual check-up",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "03165708-32B8-4956-AA53-C3D05C30931B",
+          "id" : "C0E41E74-DFDF-4972-8116-7BF839872B8E",
+          "pages" : ""
+        }
+      ],
+      "category" : "screening",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2019-07-16",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "doctorID" : "7B2067DC-602F-4768-8A76-1B1BE1BF6A24",
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "A31AB81B-E079-4620-A992-BD4DF34BB188",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+        {
+          "body" : "Repeat in two years.",
+          "createdAt" : "2019-07-15T20:00:00Z",
+          "id" : "836F7352-5247-4912-8E67-CCB460D0E80A",
+          "updatedAt" : "2019-07-15T20:00:00Z"
+        }
+      ],
+      "specialty" : "dermatology",
+      "status" : "followUp",
+      "summary" : "Full-body dermatoscopic examination. Twelve nevi photographed for baseline. No atypical features.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Mole mapping",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "A914F992-BC9E-4C82-A5D1-A76D9662860E",
+          "id" : "255367F1-DED9-43AE-B55B-C1BC5CA5F752",
+          "pages" : ""
+        }
+      ],
+      "category" : "vaccination",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2021-03-11",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "A8CA4DB7-3817-41D7-AC47-6F00749107B2",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "immunology",
+      "status" : "normal",
+      "summary" : "Administered at the regional vaccination centre. Observed for 15 minutes, no immediate reaction.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "COVID-19 Vaccination",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+        {
+          "batchNumber" : "EW4821",
+          "certificateDocumentID" : "A914F992-BC9E-4C82-A5D1-A76D9662860E",
+          "dose" : "1 of 2",
+          "id" : "EC345B3B-938F-4C7B-9019-4FD9B2DE98CE",
+          "manufacturer" : "BioNTech/Pfizer",
+          "name" : "COVID-19 mRNA",
+          "site" : "Left deltoid"
+        }
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "D0DFFD1D-B1DD-493C-BB37-40426961991B",
+          "id" : "D13FCD69-AF09-428C-A017-2C5C88ACA094",
+          "pages" : ""
+        }
+      ],
+      "category" : "vaccination",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2021-04-01",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "A2706DC7-D4E4-4DF6-945A-0436E3D0BB37",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "immunology",
+      "status" : "normal",
+      "summary" : "Second dose completed. Mild arm soreness for two days.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "COVID-19 Vaccination",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+        {
+          "batchNumber" : "ER9480",
+          "booster" : {
+            "afterMonths" : 60
+          },
+          "certificateDocumentID" : "D0DFFD1D-B1DD-493C-BB37-40426961991B",
+          "dose" : "2 of 2",
+          "id" : "8CC7FF33-1927-41B8-969F-097EB705F728",
+          "manufacturer" : "BioNTech/Pfizer",
+          "name" : "COVID-19 mRNA",
+          "site" : "Left deltoid"
+        }
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "0D346927-3358-4261-8EAA-341E6A20B89C",
+          "id" : "61FC5878-7727-45DA-B103-344F7AD6EF75",
+          "pages" : ""
+        }
+      ],
+      "category" : "emergency",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2022-01-19",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+        {
+          "code" : "J45.901",
+          "id" : "D9A00914-B4D2-4FC5-BB5B-56AE8CEC0733",
+          "name" : "Acute asthma exacerbation",
+          "status" : "resolved"
+        }
+      ],
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "72B3809F-522E-416A-B211-0FD2E63EEACE",
+      "isPinned" : false,
+      "medications" : [
+        {
+          "dosage" : "40 mg",
+          "frequency" : "Once daily for 5 days",
+          "id" : "5B53047D-6E9D-46B9-83AF-010CAFCECAA7",
+          "isOngoing" : false,
+          "name" : "Prednisolone"
+        }
+      ],
+      "notes" : [
+        {
+          "body" : "Trigger was a chest infection. Inhaler technique reviewed and corrected.",
+          "createdAt" : "2022-01-18T20:00:00Z",
+          "id" : "737D93A2-D4D0-4457-80FA-995BEA34DA74",
+          "updatedAt" : "2022-01-18T20:00:00Z"
+        }
+      ],
+      "specialty" : "pulmonology",
+      "status" : "significant",
+      "summary" : "Presented with wheeze and dyspnoea following a viral illness. Treated with nebulised salbutamol and oral prednisolone. Discharged after four hours.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Emergency department — asthma exacerbation",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "EF23742F-7733-4767-A041-8C2C77420270",
+          "id" : "87C50EF9-0D62-4D23-B56A-1A34B405CE4D",
+          "pages" : ""
+        }
+      ],
+      "category" : "laboratory",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2023-05-22",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "doctorID" : "FF671DC4-8A8D-4E7F-AA14-D950949AF6FC",
+      "facilityID" : "2AB65604-1E28-4BA0-A27F-BA30521297F7",
+      "id" : "DF41D4D8-33B9-458D-89B1-85B2AB25A1A9",
+      "isPinned" : false,
+      "medications" : [
+        {
+          "dosage" : "2000 IU",
+          "frequency" : "Daily",
+          "id" : "C6315832-4A86-4B62-ACD2-B275347B07F1",
+          "isOngoing" : true,
+          "name" : "Cholecalciferol"
+        }
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "generalPractice",
+      "status" : "followUp",
+      "summary" : "All values within range except vitamin D at 42 nmol/L. Supplementation started.",
+      "tables" : [
+        {
+          "columns" : [
+            "Test",
+            "Result",
+            "Reference"
+          ],
+          "id" : "6D4DED57-AC6B-489F-8FBB-2FF7A465345B",
+          "note" : "Transcribed from the Spanish original. Units as printed on the form.",
+          "rows" : [
+            {
+              "cells" : [
+                "Haemoglobin",
+                "150 g/L",
+                "130–170"
+              ],
+              "id" : "955BE754-1176-4879-96B8-DB78FAF4CE64",
+              "isAbnormal" : false
+            },
+            {
+              "cells" : [
+                "Leukocytes",
+                "6.1 ×10⁹/L",
+                "4.0–9.0"
+              ],
+              "id" : "81E1E3E9-F6DD-4086-85C5-956CC3189124",
+              "isAbnormal" : false
+            },
+            {
+              "cells" : [
+                "Platelets",
+                "244 ×10⁹/L",
+                "150–400"
+              ],
+              "id" : "3B188F9E-3701-487D-9A29-DEB42C2A8F82",
+              "isAbnormal" : false
+            },
+            {
+              "cells" : [
+                "ALT",
+                "26 U/L",
+                "0–41"
+              ],
+              "id" : "66132C66-1A96-4CC8-91A9-62F326E53710",
+              "isAbnormal" : false
+            },
+            {
+              "cells" : [
+                "Creatinine",
+                "88 µmol/L",
+                "62–106"
+              ],
+              "id" : "2339CF05-2493-41C5-88DB-0C342B35E42B",
+              "isAbnormal" : false
+            },
+            {
+              "cells" : [
+                "Vitamin D (25-OH)",
+                "42 nmol/L",
+                "75–200"
+              ],
+              "id" : "ACBFEC85-166B-4BC3-A50D-45887C9AF46A",
+              "isAbnormal" : true
+            }
+          ],
+          "title" : "Blood panel"
+        }
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Blood panel and vitamin D",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "9A29E2A8-A92E-4D6D-B6D2-E77CFF59E36A",
+          "id" : "02B0E0E4-9F8F-4F48-BE77-80143E61026E",
+          "pages" : ""
+        }
+      ],
+      "category" : "consultation",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2024-02-06",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "doctorID" : "BB8F2AFE-6682-437D-BBF1-2C820CD13A37",
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "81AFE64F-BF96-4612-A7A5-6C8571014030",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+        {
+          "body" : "Symptoms correlate with caffeine intake and poor sleep rather than exertion.",
+          "createdAt" : "2024-02-05T20:00:00Z",
+          "id" : "25C571B4-324B-434F-B1E6-983E8238059A",
+          "updatedAt" : "2024-02-05T20:00:00Z"
+        }
+      ],
+      "specialty" : "cardiology",
+      "status" : "followUp",
+      "summary" : "Referred after occasional palpitations. Examination normal, ECG sinus rhythm. Holter monitor arranged as a precaution.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Cardiology consultation",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "625B6557-B9E7-403B-89F3-4E26CD87A492",
+          "id" : "EEEE172C-2A3E-47D3-928C-B4D7385898E5",
+          "pages" : ""
+        }
+      ],
+      "category" : "diagnostics",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2024-02-27",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+        {
+          "id" : "2D26A145-82D5-4F81-AD31-400935A6CFC2",
+          "name" : "Benign supraventricular ectopy",
+          "status" : "resolved"
+        }
+      ],
+      "doctorID" : "BB8F2AFE-6682-437D-BBF1-2C820CD13A37",
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "7122C5D9-2060-4041-9EB8-86124522A1A7",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "cardiology",
+      "status" : "normal",
+      "summary" : "Sinus rhythm throughout. Rare supraventricular ectopics, no arrhythmia. No further cardiac follow-up required.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "24-hour Holter monitoring",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "21A5094B-C9CF-4943-90AB-D0ABFBF98CC3",
+          "id" : "67A27EBB-C23E-47D0-8354-006F85A6E9A2",
+          "pages" : ""
+        }
+      ],
+      "category" : "vaccination",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2025-01-14",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "01429D4D-5E58-44F5-8454-8245D3DD4E41",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "immunology",
+      "status" : "normal",
+      "summary" : "Annual influenza immunisation, quadrivalent.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Seasonal influenza vaccination",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+        {
+          "batchNumber" : "U7712AA",
+          "booster" : {
+            "afterMonths" : 12
+          },
+          "certificateDocumentID" : "21A5094B-C9CF-4943-90AB-D0ABFBF98CC3",
+          "dose" : "Annual",
+          "id" : "5F6AD57D-DB84-4CF7-82F0-474CB29B5770",
+          "manufacturer" : "Sanofi Pasteur",
+          "name" : "Influenza, quadrivalent",
+          "site" : "Right deltoid"
+        }
+      ]
+    },
+    {
+      "attachments" : [
+
+      ],
+      "category" : "dental",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2025-09-09",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "facilityID" : "4B0D28B1-618D-40C8-B2A8-05782D855186",
+      "id" : "5A8D8B42-3905-4327-B705-F2610464F13A",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "dentistry",
+      "status" : "normal",
+      "summary" : "Scaling and polishing. No caries. Recall in twelve months.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Dental hygiene and check-up",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "502FC265-9445-4E5B-A259-7FAC4720F3CF",
+          "id" : "8C02AE42-C326-48E8-B090-4B126C418563",
+          "pages" : ""
+        }
+      ],
+      "category" : "screening",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2026-03-04",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "doctorID" : "FF671DC4-8A8D-4E7F-AA14-D950949AF6FC",
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "2D7A9B9C-543E-48EF-8691-5EC48AE56567",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+        {
+          "body" : "Next mole mapping due — book with dermatology.",
+          "createdAt" : "2026-03-03T20:00:00Z",
+          "id" : "104212D2-F261-4F10-A111-D55C7945EE93",
+          "updatedAt" : "2026-03-03T20:00:00Z"
+        }
+      ],
+      "specialty" : "generalPractice",
+      "status" : "followUp",
+      "summary" : "Weight stable, blood pressure 120/78. Asthma well controlled. Vitamin D now within range; supplementation continued.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Annual check-up",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "5CA210F5-273D-405B-9C4E-DDD905AF8D6C",
+          "id" : "10C7EA68-1081-45F5-AADA-7BF0D72A21A6",
+          "pages" : ""
+        }
+      ],
+      "category" : "prescription",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2026-06-18",
+        "precision" : "day"
+      },
+      "diagnoses" : [
+
+      ],
+      "doctorID" : "FF671DC4-8A8D-4E7F-AA14-D950949AF6FC",
+      "facilityID" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "id" : "04B2D7F8-14A9-4652-8B01-0400C319A342",
+      "isPinned" : false,
+      "medications" : [
+        {
+          "dosage" : "160/4.5 µg",
+          "frequency" : "Twice daily",
+          "id" : "55792BE8-5584-4EEC-BF33-8F34CA00B7BF",
+          "isOngoing" : true,
+          "name" : "Budesonide/Formoterol"
+        },
+        {
+          "dosage" : "100 µg",
+          "frequency" : "As needed",
+          "id" : "93903E93-FC6B-4CD4-B3A1-1842E29D95FD",
+          "isOngoing" : true,
+          "name" : "Salbutamol"
+        }
+      ],
+      "notes" : [
+
+      ],
+      "specialty" : "pulmonology",
+      "status" : "normal",
+      "summary" : "Twelve-month repeat prescription issued for maintenance inhaler and reliever.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Repeat prescription, inhaled therapy",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "5F6E4B96-A2ED-4B7B-B0A0-09BE30DD17ED",
+          "id" : "0E6C8AF3-B3EA-41D0-9A30-3C6078BB3FEF",
+          "pages" : "15-17"
+        }
+      ],
+      "category" : "vaccination",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "1998-01-01",
+        "precision" : "month"
+      },
+      "diagnoses" : [
+
+      ],
+      "id" : "B589BA50-6423-46FD-A1AB-2F0C6AEB9402",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "status" : "normal",
+      "summary" : "Pages of the paper card covering routine childhood immunisation.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Childhood vaccination schedule",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "5F6E4B96-A2ED-4B7B-B0A0-09BE30DD17ED",
+          "id" : "1261AC40-05CB-4338-A2BE-9C10C95D11EF",
+          "pages" : "42-43"
+        }
+      ],
+      "category" : "screening",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2001-09-01",
+        "precision" : "month"
+      },
+      "diagnoses" : [
+
+      ],
+      "id" : "B41B9DEE-1C42-44DB-8B24-0E7F9514E018",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "status" : "normal",
+      "summary" : "Annual school medical, recorded on the card by the school nurse.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Routine school examination",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    },
+    {
+      "attachments" : [
+        {
+          "documentID" : "5F6E4B96-A2ED-4B7B-B0A0-09BE30DD17ED",
+          "id" : "F68D4451-76B8-4C15-AB48-8120B7E57A53",
+          "pages" : "58"
+        }
+      ],
+      "category" : "consultation",
+      "createdAt" : "2026-10-08T08:34:10Z",
+      "date" : {
+        "date" : "2002-03-01",
+        "precision" : "month"
+      },
+      "diagnoses" : [
+
+      ],
+      "id" : "2D41667E-9E57-47E0-87D4-6C090FD3B148",
+      "isPinned" : false,
+      "medications" : [
+
+      ],
+      "notes" : [
+
+      ],
+      "status" : "normal",
+      "summary" : "Childhood chickenpox, managed at home. One line on the card.",
+      "tables" : [
+
+      ],
+      "tagIDs" : [
+
+      ],
+      "title" : "Chickenpox",
+      "translations" : {
+
+      },
+      "updatedAt" : "2026-10-08T08:34:10Z",
+      "vaccinations" : [
+
+      ]
+    }
+  ],
+  "facilities" : [
+    {
+      "city" : "Northgate",
+      "country" : "United States",
+      "id" : "041F7FAA-F32F-4429-A155-0FF5E9CF0054",
+      "kind" : "hospital",
+      "name" : "Northgate Medical Center"
+    },
+    {
+      "city" : "Westbrook",
+      "country" : "United States",
+      "id" : "2563494A-2D3D-4B09-913B-4B4110C78B96",
+      "kind" : "clinic",
+      "name" : "Westbrook Family Clinic"
+    },
+    {
+      "city" : "Northgate",
+      "country" : "United States",
+      "id" : "2AB65604-1E28-4BA0-A27F-BA30521297F7",
+      "kind" : "laboratory",
+      "name" : "Harbor Point Laboratory"
+    },
+    {
+      "city" : "Westbrook",
+      "country" : "United States",
+      "id" : "4B0D28B1-618D-40C8-B2A8-05782D855186",
+      "kind" : "dentalOffice",
+      "name" : "Elm Street Dental"
+    }
+  ],
+  "firstAidKit" : {
+    "hiddenKinds" : [
+
+    ],
+    "medicines" : [
+      {
+        "addedAt" : "2026-10-08T08:34:10Z",
+        "attachments" : [
+
+        ],
+        "emoji" : "🤒",
+        "expiry" : {
+          "date" : "2028-03-01",
+          "precision" : "month"
+        },
+        "id" : "DD19E698-0FA1-4DEA-AAA4-44F07C274E69",
+        "instructions" : "Adults and children over 12: one tablet every 6 to 8 hours, with food. No more than three tablets in 24 hours.",
+        "kinds" : [
+          "painAndFever"
+        ],
+        "name" : "Ibuprofen 200 mg",
+        "purpose" : "Fever and pain",
+        "quantity" : "24 tablets"
+      },
+      {
+        "addedAt" : "2026-10-08T08:34:10Z",
+        "attachments" : [
+
+        ],
+        "emoji" : "🤧",
+        "expiry" : {
+          "date" : "2027-09-01",
+          "precision" : "month"
+        },
+        "id" : "A12186AC-2891-4437-BD3F-F9C5C9781554",
+        "instructions" : "One tablet a day, at any time of day.",
+        "kinds" : [
+          "allergy"
+        ],
+        "name" : "Cetirizine 10 mg",
+        "purpose" : "Hay fever, rashes, insect bites",
+        "quantity" : "10 tablets"
+      },
+      {
+        "addedAt" : "2026-10-08T08:34:10Z",
+        "attachments" : [
+
+        ],
+        "emoji" : "🧴",
+        "expiry" : {
+          "date" : "2026-08-01",
+          "precision" : "month"
+        },
+        "id" : "5E74616F-0315-4A9B-B73F-FF1C53B20D34",
+        "kinds" : [
+          "antiseptic"
+        ],
+        "name" : "Antiseptic solution",
+        "purpose" : "Cleaning cuts and grazes",
+        "quantity" : "100 ml bottle"
+      },
+      {
+        "addedAt" : "2026-10-08T08:34:10Z",
+        "attachments" : [
+
+        ],
+        "emoji" : "🩹",
+        "id" : "99AE97D7-572E-4E44-80B1-A9158C224D0B",
+        "kinds" : [
+          "dressings"
+        ],
+        "name" : "Assorted plasters",
+        "purpose" : "Covering small cuts",
+        "quantity" : "Two sizes, about 20 left"
+      },
+      {
+        "addedAt" : "2026-10-08T08:34:10Z",
+        "attachments" : [
+
+        ],
+        "emoji" : "🌡️",
+        "id" : "70CC3183-2E2A-4A41-B419-C6F162E394B0",
+        "kinds" : [
+          "instruments"
+        ],
+        "name" : "Digital thermometer",
+        "purpose" : "Taking a temperature"
+      },
+      {
+        "addedAt" : "2026-10-08T08:34:10Z",
+        "attachments" : [
+
+        ],
+        "emoji" : "💧",
+        "expiry" : {
+          "date" : "2029-01-01",
+          "precision" : "month"
+        },
+        "id" : "BAB24E4D-BD64-4E6B-ABF5-9ADA1C9A89AF",
+        "instructions" : "One sachet dissolved in 200 ml of water.",
+        "kinds" : [
+          "rehydration",
+          "digestion"
+        ],
+        "name" : "Oral rehydration salts",
+        "purpose" : "Fever, stomach upsets",
+        "quantity" : "6 sachets"
+      }
+    ]
+  },
+  "formatVersion" : 2,
+  "patient" : {
+    "alerts" : [
+      {
+        "id" : "6F3FE2F5-B13C-4EE3-ABE5-ED8BCCA2F791",
+        "level" : "critical",
+        "text" : "Severe penicillin allergy — do not administer beta-lactam antibiotics"
+      }
+    ],
+    "allergies" : [
+      {
+        "id" : "0DE282DB-9C90-4A1C-821A-B8DB631CF573",
+        "reaction" : "Urticaria, swelling",
+        "severity" : "severe",
+        "substance" : "Penicillin"
+      },
+      {
+        "id" : "7DBDFBD1-6176-470C-A4AA-4590F7FEEC9D",
+        "reaction" : "Seasonal rhinitis",
+        "severity" : "mild",
+        "substance" : "Birch pollen"
+      }
+    ],
+    "bloodType" : "A+",
+    "chronicConditions" : [
+      {
+        "id" : "3B9F637B-22DD-4502-A854-448487D8EE87",
+        "name" : "Mild persistent asthma",
+        "since" : {
+          "date" : "2009-01-01",
+          "precision" : "year"
+        }
+      }
+    ],
+    "dateOfBirth" : "1991-04-17T20:00:00Z",
+    "emergencyContacts" : [
+      {
+        "id" : "BD1EBF42-D713-47BB-99A5-AE5DECCC2743",
+        "name" : "Mary Appleseed",
+        "phone" : "+1 555 0147",
+        "relationship" : "Mother"
+      }
+    ],
+    "fullName" : "John Appleseed",
+    "heightCM" : 182,
+    "id" : "33DAE07C-22CC-4B67-87FA-041E35DF3E29",
+    "languages" : [
+      "English",
+      "Spanish"
+    ],
+    "summary" : "Generally healthy adult with childhood-onset mild asthma, well controlled on inhaled corticosteroids. One orthopedic surgery (2016, left knee arthroscopy). No cardiac, metabolic or oncological history. Records span two countries and two languages; documents before 2013 are in Spanish.",
+    "weightKG" : 78.5
+  },
+  "tags" : [
+
+  ]
+}

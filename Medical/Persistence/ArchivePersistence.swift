@@ -85,9 +85,9 @@ nonisolated enum ArchiveError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .libraryUnavailable(let detail): "The library folder could not be opened. \(detail)"
-        case .corruptArchive(let detail): "The archive file could not be read. \(detail)"
-        case .importFailed(let detail): "The document could not be imported. \(detail)"
+        case .libraryUnavailable(let detail): String(localized: "The library folder could not be opened. \(detail)")
+        case .corruptArchive(let detail): String(localized: "The archive file could not be read. \(detail)")
+        case .importFailed(let detail): String(localized: "The document could not be imported. \(detail)")
         case .invalidLibraryName(let detail): detail
         }
     }

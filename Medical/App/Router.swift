@@ -1,54 +1,76 @@
 import Foundation
 import Observation
 
-/// The sections listed in the sidebar.
+/// The sections listed in the sidebar (SPEC §4).
 ///
 /// There is no Settings item by design. Library maintenance lives in the
 /// application menu, where macOS users already look for it.
+///
+/// Raw values are kept from 1.0 where a section only changed its name, so a
+/// window restored from an older session still lands somewhere sensible.
 enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
-    case patient
-    case dashboard
-    case timeline
-    case inbox
+    case summary = "dashboard"
+    case history = "timeline"
+    case labs
     case documents
-    case vaccinations
-    case firstAidKit
-    case notes
-    case export
+    case review
+    /// Connecting an AI assistant, and what it has done (SPEC F12).
+    case assistants
 
     var id: String { rawValue }
 
-    /// Everything except the patient profile, which is presented separately at
-    /// the top of the sidebar.
-    static var navigationItems: [SidebarItem] {
-        allCases.filter { $0 != .patient }
-    }
+    /// The sections of 2.0, in the order a document travels: what the person
+    /// is like now, what happened, the tests over time, the originals, and
+    /// what waits to be checked.
+    static let mainItems: [SidebarItem] = [.summary, .history, .labs, .documents, .review]
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
-        case .patient: "Patient"
-        case .dashboard: "Dashboard"
-        case .timeline: "Timeline"
-        case .inbox: "Inbox"
+        case .summary: "Summary"
+        case .history: "History"
+        case .labs: "Lab Results"
         case .documents: "Documents"
-        case .vaccinations: "Vaccinations"
-        case .firstAidKit: "First Aid Kit"
-        case .notes: "Notes"
-        case .export: "Export"
+        case .review: "Review"
+        case .assistants: "AI Assistants"
         }
     }
 
     var symbol: String {
         switch self {
-        case .patient: "person.crop.circle"
-        case .dashboard: "house"
-        case .timeline: "calendar"
-        case .inbox: "tray"
+        case .summary: "heart.text.clipboard"
+        case .history: "calendar"
+        case .labs: "chart.xyaxis.line"
         case .documents: "text.document"
-        case .vaccinations: "syringe"
-        case .firstAidKit: "cross.case"
-        case .notes: "text.page"
-        case .export: "square.and.arrow.up"
+        case .review: "checklist"
+        case .assistants: "sparkles"
+        }
+    }
+}
+
+/// Which documents the Documents section lists (SPEC F3).
+enum DocumentScope: String, CaseIterable, Identifiable, Hashable {
+    case notProcessed
+    case used
+    case archived
+    case all
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .notProcessed: "Not Processed"
+        case .used: "In Records"
+        case .archived: "Archived"
+        case .all: "All"
+        }
+    }
+
+    var status: DocumentStatus? {
+        switch self {
+        case .notProcessed: .notProcessed
+        case .used: .used
+        case .archived: .archived
+        case .all: nil
         }
     }
 }
@@ -56,6 +78,12 @@ enum SidebarItem: String, CaseIterable, Identifiable, Hashable, Codable {
 /// A page pushed on top of a section.
 enum Destination: Hashable {
     case event(UUID)
+    /// The review screen on one record: its editor.
+    case edit(UUID)
+    /// The report for a doctor, about the person shown.
+    case report
+    /// The file for an AI chat.
+    case digest
 }
 
 /// Where the interface currently is.
@@ -66,7 +94,7 @@ enum Destination: Hashable {
 @Observable
 final class Router {
 
-    var selection: SidebarItem? = .dashboard {
+    var selection: SidebarItem? = .summary {
         didSet {
             if oldValue != selection { path.removeAll() }
         }
@@ -85,28 +113,35 @@ final class Router {
         }
     }
 
-    /// Set when something elsewhere asks for the file chooser. The inbox owns
+    /// Set when something elsewhere asks for the file chooser. Documents owns
     /// importing, so every entry point routes there and raises this rather than
     /// each screen growing its own copy of the import machinery.
     var pendingImport = false
 
-    /// Same idea for the library chooser: the Export page owns it, and the
-    /// menu bar asks for it rather than growing a second copy.
-    var pendingLibraries = false
+    /// Asks the window for the list of libraries (Library → Libraries…).
+    var isChoosingLibrary = false
 
     var isSearching: Bool { !searchText.trimmingCharacters(in: .whitespaces).isEmpty }
 
-    /// Opens an event from anywhere — a note, a document, a search result, a
-    /// dose on the vaccinations page.
+    /// Opens a record from anywhere: a document, a search result, an order.
     ///
-    /// Pushed onto the section already open, never onto a different one. This
-    /// used to jump to the Timeline first, on the theory that an event is best
-    /// read in its chronological context; the cost was that Back returned you
-    /// to a page you had never been on. Where you came from is not context the
-    /// application gets to overrule.
+    /// Pushed onto the section already open, never onto a different one, so
+    /// Back returns to where the person was.
     func open(event id: UUID) {
         guard path.last != .event(id) else { return }
         path.append(.event(id))
+    }
+
+    /// Opens the doctor's report on top of the section, so Back returns to it.
+    func showReport() {
+        searchText = ""
+        if path.last != .report { path.append(.report) }
+    }
+
+    /// Opens the file for an AI chat the same way.
+    func showDigest() {
+        searchText = ""
+        if path.last != .digest { path.append(.digest) }
     }
 
     func show(_ item: SidebarItem) {
@@ -115,8 +150,29 @@ final class Router {
         path.removeAll()
     }
 
-    /// Opens the new-record flow. Presented as a sheet from wherever it is
-    /// triggered, so it never costs the user their place.
+    /// The draft the Review section shows; `nil` for the first in the queue.
+    var reviewedDraftID: UUID?
+
+    /// Opens the Review section on a draft.
+    func review(_ id: UUID) {
+        searchText = ""
+        reviewedDraftID = id
+        selection = .review
+        path.removeAll()
+    }
+
+    /// Set when the Review section should open on suggestions, not drafts.
+    var wantsSuggestions = false
+
+    func showSuggestions() {
+        reviewedDraftID = nil
+        wantsSuggestions = true
+        show(.review)
+    }
+
+    /// Asks for a new record or the editor of one. The window answers it
+    /// (`RootView`): a new record is a draft made in the archive and shown on
+    /// the review screen, an existing one opens there in place.
     var newRecordSource: NewRecordSource?
 
     enum NewRecordSource: Identifiable, Hashable {
@@ -136,20 +192,29 @@ final class Router {
         }
     }
 
-    /// Takes the user to the inbox with the file chooser open.
-    func startImport() {
+    /// Asks the window for the "Add from iPhone" sheet (SPEC F2), from the
+    /// File menu or Documents.
+    var isSettingUpIncoming = false
+
+    /// Pages Continuity Camera handed over, waiting for Documents to import
+    /// them the way it imports chosen files.
+    var pendingDeviceFiles: [URL] = []
+
+    /// Takes pages from an iPhone near the Mac to Documents (DECISIONS п. 17).
+    func importFromDevice(_ files: [URL]) {
+        guard !files.isEmpty else { return }
         searchText = ""
-        selection = .inbox
+        selection = .documents
         path.removeAll()
-        pendingImport = true
+        pendingDeviceFiles += files
     }
 
-    /// Takes the user to the Export page with the library chooser open.
-    func chooseLibrary() {
+    /// Takes the user to Documents with the file chooser open.
+    func startImport() {
         searchText = ""
-        selection = .export
+        selection = .documents
         path.removeAll()
-        pendingLibraries = true
+        pendingImport = true
     }
 
     func newRecord() {
@@ -162,5 +227,40 @@ final class Router {
 
     func edit(eventID: UUID) {
         newRecordSource = .existing(eventID)
+    }
+
+    /// Set to ask the window for the "Add Person" sheet, from the menu bar or
+    /// the sidebar.
+    var isAddingPerson = false
+
+    /// The person whose removal waits for a yes (File → Remove…).
+    var removingPersonID: UUID?
+
+    /// The person whose profile sheet is open (switcher → Edit…, Summary → Edit Profile).
+    var editingPersonID: UUID?
+
+    /// Documents opens on a scope; others ask for one (the Summary's "waiting
+    /// to be read" banner asks for the unprocessed ones).
+    var pendingDocumentScope: DocumentScope?
+
+    /// The test Lab Results opens on, asked for by the Summary.
+    var pendingLabTest: String?
+
+    func showLab(named name: String) {
+        pendingLabTest = name
+        show(.labs)
+    }
+
+    /// The one category History opens on, asked for by the Summary.
+    var pendingHistoryCategory: EventCategory?
+
+    func showHistory(of category: EventCategory) {
+        pendingHistoryCategory = category
+        show(.history)
+    }
+
+    func showUnprocessedDocuments() {
+        pendingDocumentScope = .notProcessed
+        show(.documents)
     }
 }

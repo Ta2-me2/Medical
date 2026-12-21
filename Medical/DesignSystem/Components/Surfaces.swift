@@ -37,8 +37,8 @@ extension View {
 
 /// The large title block at the top of a page.
 struct PageHeader: View {
-    let title: String
-    var subtitle: String?
+    let title: LocalizedStringResource
+    var subtitle: LocalizedStringResource?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -56,12 +56,23 @@ struct PageHeader: View {
 
 /// A quiet uppercase rule above a group of content.
 struct SectionHeader<Trailing: View>: View {
-    let title: String
-    @ViewBuilder var trailing: Trailing
+    private let title: Text
+    private let trailing: Trailing
+
+    init(_ title: LocalizedStringResource, @ViewBuilder trailing: () -> Trailing) {
+        self.title = Text(title)
+        self.trailing = trailing()
+    }
+
+    /// A heading that is the person's own data, such as a unit.
+    init(verbatim title: String, @ViewBuilder trailing: () -> Trailing) {
+        self.title = Text(title)
+        self.trailing = trailing()
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title)
+            title
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Palette.secondaryText)
             Spacer(minLength: 12)
@@ -71,14 +82,14 @@ struct SectionHeader<Trailing: View>: View {
 }
 
 extension SectionHeader where Trailing == EmptyView {
-    init(_ title: String) {
-        self.init(title: title) { EmptyView() }
+    init(_ title: LocalizedStringResource) {
+        self.init(title) { EmptyView() }
     }
 }
 
 /// A label/value line, as used on the patient page and in detail panels.
 struct InfoRow<Value: View>: View {
-    let label: String
+    let label: LocalizedStringResource
     @ViewBuilder var value: Value
 
     var body: some View {
@@ -94,7 +105,7 @@ struct InfoRow<Value: View>: View {
 }
 
 extension InfoRow where Value == Text {
-    init(_ label: String, _ value: String) {
+    init(_ label: LocalizedStringResource, _ value: String) {
         self.init(label: label) { Text(value) }
     }
 }

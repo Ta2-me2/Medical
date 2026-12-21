@@ -64,7 +64,7 @@ struct YearRail: View {
                 Text(entry.count.formatted())
                     .font(.caption2)
                     .monospacedDigit()
-                    .foregroundStyle(isActive ? Color.white.opacity(0.8) : Palette.tertiaryText)
+                    .foregroundStyle(isActive ? Color.white.opacity(0.8) : Palette.secondaryText)
             }
             .foregroundStyle(isActive ? Color.white : Palette.primaryText)
             .padding(.horizontal, 9)

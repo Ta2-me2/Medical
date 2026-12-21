@@ -26,10 +26,12 @@ nonisolated struct Note: Identifiable, Hashable, Codable, Sendable {
         self.updatedAt = updatedAt
     }
 
+    static let untitled = "Untitled Note"
+
     /// Falls back to the first line of the body, the way Notes and Mail do.
     var displayTitle: String {
         if let title = title?.nilIfEmpty { return title }
-        return firstLine.nilIfEmpty ?? "Untitled Note"
+        return firstLine.nilIfEmpty ?? Self.untitled
     }
 
     /// The part of the body that `displayTitle` has not already shown.
@@ -91,12 +93,6 @@ nonisolated struct Citation: Identifiable, Hashable, Sendable {
     var date: DateValue
 
     var id: UUID { eventID }
-
-    /// `Vaccination (pages 20–21)`, or just the title when the whole document
-    /// belongs to it.
-    var description: String {
-        pages.isWholeDocument ? eventTitle : "\(eventTitle) (\(pages.sentenceText))"
-    }
 }
 
 /// A document together with every record that cites it.
@@ -112,7 +108,6 @@ nonisolated struct DocumentRecord: Identifiable, Hashable, Sendable {
     var id: UUID { document.id }
 
     var usageCount: Int { events.count }
-    var isUsed: Bool { !events.isEmpty }
 
     /// The medical date this document belongs to: the earliest record citing
     /// it. A document with no record yet has no medical date at all.
@@ -129,15 +124,6 @@ nonisolated struct DocumentRecord: Identifiable, Hashable, Sendable {
             event.attachments
                 .first { $0.documentID == document.id }
                 .map { Citation(eventID: event.id, eventTitle: event.title, pages: $0.pages, date: event.date) }
-        }
-    }
-
-    /// `Used in 2 medical records`, or the plain status when there are none.
-    var usageDescription: String {
-        switch status {
-        case .archived: DocumentStatus.archived.title
-        case .notProcessed: DocumentStatus.notProcessed.title
-        case .used: "Used in \(usageCount) medical \(usageCount == 1 ? "record" : "records")"
         }
     }
 }

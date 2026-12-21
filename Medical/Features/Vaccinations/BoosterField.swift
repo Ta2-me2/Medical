@@ -10,7 +10,7 @@ private enum BoosterMode: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .none: "No repeat"
         case .interval: "Repeat after"
@@ -50,12 +50,12 @@ struct BoosterField: View {
 
             case .interval:
                 Picker("", selection: monthsBinding) {
-                    ForEach(BoosterSchedule.presets, id: \.months) { preset in
-                        Text(preset.title).tag(preset.months)
+                    ForEach(BoosterSchedule.presets, id: \.self) { months in
+                        Text(IntervalText.span(months: months)).tag(months)
                     }
                     // Anything a clinic actually says that is not on the list.
-                    if !BoosterSchedule.presets.contains(where: { $0.months == monthsBinding.wrappedValue }) {
-                        Text("\(monthsBinding.wrappedValue) months").tag(monthsBinding.wrappedValue)
+                    if !BoosterSchedule.presets.contains(monthsBinding.wrappedValue) {
+                        Text(IntervalText.span(months: monthsBinding.wrappedValue)).tag(monthsBinding.wrappedValue)
                     }
                 }
                 .labelsHidden()
@@ -102,25 +102,22 @@ struct BoosterField: View {
     }
 }
 
-/// The due line shown wherever a vaccination appears.
+/// The due line shown wherever a vaccination appears. Coloured like the due
+/// line of an order: late is orange, ahead is grey.
 struct BoosterDueLabel: View {
     let due: VaccinationDue
-    var showsName: Bool = false
 
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: due.isOverdue() ? "exclamationmark.circle.fill" : "clock")
                 .imageScale(.small)
-            if showsName {
-                Text(due.name).lineLimit(1)
-                Text("·")
-            }
-            Text(due.description())
+                .foregroundStyle(due.isOverdue() ? Palette.warning : Palette.secondaryText)
+            Text(due.timing().localizedText)
             Text("·")
             Text(due.dueOn.formatted(.dateTime.month(.abbreviated).year()))
                 .monospacedDigit()
         }
         .font(.caption)
-        .foregroundStyle(due.isOverdue() ? Palette.critical : Palette.warning)
+        .foregroundStyle(due.isOverdue() ? Palette.primaryText : Palette.secondaryText)
     }
 }

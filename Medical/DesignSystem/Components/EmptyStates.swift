@@ -6,10 +6,10 @@ import SwiftUI
 /// owner ever sees. They say what the page is for and offer the one action that
 /// makes sense there.
 struct ArchiveEmptyState: View {
-    let title: String
-    let message: String
+    let title: LocalizedStringResource
+    let message: LocalizedStringResource
     let symbol: String
-    var actionTitle: String?
+    var actionTitle: LocalizedStringResource?
     var action: (() -> Void)?
 
     var body: some View {
@@ -60,7 +60,7 @@ struct ArchiveFailureState: View {
                 Text(message)
                 Text(ArchiveLocation.current.path(percentEncoded: false))
                     .font(.caption.monospaced())
-                    .foregroundStyle(Palette.tertiaryText)
+                    .foregroundStyle(Palette.secondaryText)
                     .textSelection(.enabled)
             }
         } actions: {

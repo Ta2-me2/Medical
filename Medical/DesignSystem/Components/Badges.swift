@@ -14,7 +14,7 @@ struct CategoryLabel: View {
                 .font(.caption)
                 .imageScale(.medium)
             if showsTitle {
-                Text(category.title)
+                Text(category.localizedTitle)
                     .font(.caption)
             }
         }
@@ -36,7 +36,7 @@ struct CountBadge: View {
                 Text(count.formatted())
             }
             .font(.caption)
-            .foregroundStyle(Palette.tertiaryText)
+            .foregroundStyle(Palette.secondaryText)
             .monospacedDigit()
         }
     }
@@ -44,16 +44,31 @@ struct CountBadge: View {
 
 /// A neutral pill used for tags and status words.
 struct Chip: View {
-    let text: String
-    var tint: Color = Palette.secondaryText
+    private let label: Text
+    private let tint: Color
+
+    init(_ title: LocalizedStringResource, tint: Color = Palette.secondaryText) {
+        label = Text(title)
+        self.tint = tint
+    }
+
+    /// Text that is already in the person's language, or is theirs.
+    init(text: String, tint: Color = Palette.secondaryText) {
+        label = Text(text)
+        self.tint = tint
+    }
 
     var body: some View {
-        Text(text)
+        label
             .font(.caption)
-            .foregroundStyle(tint)
+            .lineLimit(1)
+            .fixedSize()
+            // A coloured capsule, words in the text colour: orange on white is
+            // too pale to read at this size.
+            .foregroundStyle(tint == Palette.secondaryText ? Palette.secondaryText : Palette.primaryText)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(tint.opacity(0.1), in: .capsule)
+            .background(tint.opacity(tint == Palette.secondaryText ? 0.1 : 0.18), in: .capsule)
     }
 }
 
@@ -72,5 +87,16 @@ struct AvatarView: View {
                     .foregroundStyle(Palette.secondaryText)
             }
             .frame(width: size, height: size)
+    }
+}
+
+/// Says a record has not been checked yet. Shown wherever records are listed,
+/// so a draft never passes for a checked record (SPEC F4).
+struct DraftChip: View {
+    var source: RecordSource?
+
+    var body: some View {
+        Chip("Draft")
+            .help(source.map { "\($0.localizedTitle). Not checked yet." } ?? "Not checked yet")
     }
 }

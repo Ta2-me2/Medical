@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Builds the export services on their own and exercises them against real files:
-# a Doctor Report is generated, unzipped and read back, and a library backup is
+# a Doctor Report is written and read back, and a library backup is
 # made and restored.
 set -e
 cd "$(dirname "$0")"

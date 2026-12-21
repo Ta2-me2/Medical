@@ -11,7 +11,7 @@ func checkDocumentUsage() {
     func referenceStatus(_ id: UUID, in archive: Archive) -> DocumentStatus {
         guard let document = archive.document(id: id) else { return .notProcessed }
         if document.isArchived { return .archived }
-        if !archive.medicines(using: id).isEmpty { return .used }
+        if archive.firstAidKit.cites(id) { return .used }
         return archive.events(using: id).isEmpty ? .notProcessed : .used
     }
 
@@ -87,7 +87,7 @@ func checkDocumentUsage() {
 
     var leaflet = Medicine(name: "Ibuprofen")
     leaflet.attachments = [DocumentReference(documentID: onlyAMedicine.id)]
-    archive.upsert(leaflet)
+    archive.firstAidKit.medicines.append(leaflet)
 
     let shapes = agrees(archive)
     check("the document list is identical to the old one", shapes.documents)
@@ -154,7 +154,7 @@ func checkDocumentUsage() {
             if Bool.random(using: &rng) {
                 medicine.attachments = [DocumentReference(documentID: random.documents.randomElement(using: &rng)!.id)]
             }
-            random.upsert(medicine)
+            random.firstAidKit.medicines.append(medicine)
         }
 
         let result = agrees(random)

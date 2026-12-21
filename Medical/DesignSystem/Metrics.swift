@@ -43,6 +43,9 @@ enum Metrics {
     /// Wide enough for a category name under the date.
     static let dateColumnWidth: CGFloat = 78
 
+    /// Where a small symbol at the end of a row is pressed.
+    static let rowAction: CGFloat = 24
+
     static let avatarSmall: CGFloat = 30
     static let avatarLarge: CGFloat = 92
 

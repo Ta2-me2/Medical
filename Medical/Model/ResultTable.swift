@@ -113,10 +113,6 @@ nonisolated struct ResultTable: Identifiable, Hashable, Codable, Sendable {
         rows.append(ResultRow(cells: Array(repeating: "", count: columns.count)))
     }
 
-    mutating func removeRow(id: UUID) {
-        rows.removeAll { $0.id == id }
-    }
-
     /// Pads every row to the header width. Called before saving so the stored
     /// table is rectangular even if editing left it ragged.
     mutating func squareUp() {

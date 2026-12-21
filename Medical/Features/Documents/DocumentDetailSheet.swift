@@ -66,7 +66,7 @@ struct DocumentDetailSheet: View {
                 Text(record.document.displayName)
                     .font(.headline)
                     .lineLimit(1)
-                Text(record.usageDescription)
+                Text(record.usageText)
                     .font(.caption)
                     .foregroundStyle(Palette.secondaryText)
             }
@@ -87,7 +87,7 @@ struct DocumentDetailSheet: View {
                 section("Document") {
                     GroupedRows {
                         GroupedRow { field("Format", record.document.fileExtension) }
-                        GroupedRow { field("Pages", record.document.formattedPageCount ?? "Unknown") }
+                        GroupedRow { field("Pages", record.document.pageCountText ?? String(localized: "Unknown")) }
                         GroupedRow { field("Size", record.document.formattedSize) }
                         GroupedRow(showsDivider: false) {
                             field("Imported", record.document.importedAt.formatted(date: .abbreviated, time: .shortened))
@@ -100,8 +100,8 @@ struct DocumentDetailSheet: View {
                         if record.events.isEmpty {
                             GroupedRow(showsDivider: false) {
                                 HStack {
-                                    Text(record.status == .archived ? "Archived" : "Not used in any record")
-                                        .foregroundStyle(Palette.tertiaryText)
+                                    Text(record.status == .archived ? "Archived" : "Not in any record")
+                                        .foregroundStyle(Palette.secondaryText)
                                     Spacer(minLength: 8)
                                     if record.status != .archived {
                                         Button("Create…") {
@@ -129,11 +129,9 @@ struct DocumentDetailSheet: View {
                                             // The pages, not the category: on a
                                             // long card this is what tells the
                                             // reader which part is which.
-                                            Text(citation.pages.isWholeDocument
-                                                 ? "All pages · \(citation.date.medium)"
-                                                 : "Pages \(citation.pages.displayText) · \(citation.date.medium)")
+                                            Text("\(citation.pages.localizedText) · \(citation.date.medium)")
                                                 .font(.caption)
-                                                .foregroundStyle(Palette.tertiaryText)
+                                                .foregroundStyle(Palette.secondaryText)
                                         }
                                         Spacer(minLength: 6)
                                         Image(systemName: "chevron.right")
@@ -157,7 +155,7 @@ struct DocumentDetailSheet: View {
                                     .foregroundStyle(Palette.secondaryText)
                                 Text(record.document.contentHash)
                                     .font(.caption.monospaced())
-                                    .foregroundStyle(Palette.tertiaryText)
+                                    .foregroundStyle(Palette.secondaryText)
                                     .textSelection(.enabled)
                                     .lineLimit(3)
                             }
@@ -165,9 +163,9 @@ struct DocumentDetailSheet: View {
                         }
                     }
 
-                    Text("The file on disk is read-only and is never modified by this application.")
+                    Text("The original is read-only. Medical never changes it.")
                         .font(.caption)
-                        .foregroundStyle(Palette.tertiaryText)
+                        .foregroundStyle(Palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -187,7 +185,7 @@ struct DocumentDetailSheet: View {
                     .frame(maxWidth: .infinity)
 
                     if record.document.isArchived {
-                        Button("Move Back to Inbox") {
+                        Button("Move Back to Not Processed") {
                             store.update { $0.setArchived(false, forDocument: record.document.id) }
                         }
                         .frame(maxWidth: .infinity)
@@ -209,7 +207,7 @@ struct DocumentDetailSheet: View {
         .background(Palette.page)
     }
 
-    private func field(_ label: String, _ value: String) -> some View {
+    private func field(_ label: LocalizedStringResource, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(label)
                 .foregroundStyle(Palette.secondaryText)
@@ -221,7 +219,7 @@ struct DocumentDetailSheet: View {
         }
     }
 
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: LocalizedStringResource, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: Metrics.headerSpacing) {
             SectionHeader(title)
             content()

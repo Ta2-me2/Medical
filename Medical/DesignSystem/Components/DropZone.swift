@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A dashed well that accepts a drop or a click.
 struct DropZone: View {
-    var title: String = "Drop files here, or click to choose"
+    var title: LocalizedStringResource = "Drop files here, or click to choose"
     var height: CGFloat = 150
     var onChoose: () -> Void
     var onDrop: ([URL]) -> Void
@@ -40,27 +40,5 @@ struct DropZone: View {
             return true
         } isTargeted: { isTargeted = $0 }
         .animation(.easeOut(duration: 0.15), value: isTargeted)
-    }
-}
-
-/// A step heading, used by the record editor.
-struct StepTitle: View {
-    let title: String
-    let subtitle: String
-
-    init(_ title: String, subtitle: String) {
-        self.title = title
-        self.subtitle = subtitle
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.title2.weight(.semibold))
-            Text(subtitle)
-                .font(.callout)
-                .foregroundStyle(Palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

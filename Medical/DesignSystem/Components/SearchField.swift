@@ -8,8 +8,10 @@ import SwiftUI
 /// identifier — a crash. This one filters the list under it, and lives with it.
 struct SearchField: View {
     @Binding var text: String
-    var prompt: String
+    var prompt: LocalizedStringResource
     var width: CGFloat = 240
+    /// Narrower than `width` when the row has no room for all of it.
+    var minWidth: CGFloat?
 
     @FocusState private var isFocused: Bool
 
@@ -36,7 +38,7 @@ struct SearchField: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
-        .frame(width: width)
+        .frame(minWidth: minWidth ?? width, idealWidth: width, maxWidth: width)
         .background(Palette.card, in: .rect(cornerRadius: Metrics.smallRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: Metrics.smallRadius, style: .continuous)
@@ -50,12 +52,12 @@ struct SearchField: View {
 /// screen needs on the right.
 struct FilterBar<Trailing: View>: View {
     @Binding var searchText: String
-    var prompt: String
+    var prompt: LocalizedStringResource
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         HStack(spacing: 10) {
-            SearchField(text: $searchText, prompt: prompt)
+            SearchField(text: $searchText, prompt: prompt, minWidth: 120)
             Spacer(minLength: 12)
             trailing
         }
@@ -67,7 +69,7 @@ struct FilterBar<Trailing: View>: View {
 }
 
 extension FilterBar where Trailing == EmptyView {
-    init(searchText: Binding<String>, prompt: String) {
+    init(searchText: Binding<String>, prompt: LocalizedStringResource) {
         self.init(searchText: searchText, prompt: prompt) { EmptyView() }
     }
 }

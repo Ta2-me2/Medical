@@ -24,14 +24,14 @@ struct EventDetailView: View {
                 content(for: event)
             } else {
                 ContentUnavailableView(
-                    "Event Not Found",
+                    "Record Not Found",
                     systemImage: "questionmark.folder",
                     description: Text("It may have been deleted from the archive.")
                 )
             }
         }
         .background(Palette.page)
-        .navigationTitle(store.archive.event(id: eventID)?.title ?? "Event")
+        .navigationTitle(store.archive.event(id: eventID)?.title ?? String(localized: "Record"))
     }
 
     private func content(for event: MedicalEvent) -> some View {
@@ -42,6 +42,7 @@ struct EventDetailView: View {
                 translations(event)
                 diagnoses(event)
                 medications(event)
+                orders(event)
                 vaccinations(event)
                 results(event)
                 documents(event)
@@ -71,6 +72,7 @@ struct EventDetailView: View {
                     }
                 }
                 .menuIndicator(.hidden)
+                .help("Status")
             }
 
             ToolbarItem(id: "event.pin") {
@@ -82,14 +84,21 @@ struct EventDetailView: View {
                         systemImage: event.isPinned ? "pin.fill" : "pin"
                     )
                 }
+                .help(event.isPinned ? "Unpin" : "Pin")
             }
 
             ToolbarItem(id: "event.edit") {
                 Button {
                     router.edit(eventID: event.id)
                 } label: {
-                    Label("Edit", systemImage: "pencil")
+                    // A draft is checked on the same screen it is edited on.
+                    Label {
+                        event.isDraft ? Text(LocalizedStringResource("Review (button)", defaultValue: "Review")) : Text("Edit")
+                    } icon: {
+                        Image(systemName: event.isDraft ? "checklist" : "pencil")
+                    }
                 }
+                .help(event.isDraft ? Text(LocalizedStringResource("Review (button)", defaultValue: "Review")) : Text("Edit"))
             }
 
             ToolbarItem(id: "event.addNote") {
@@ -97,8 +106,9 @@ struct EventDetailView: View {
                     noteDraft = ""
                     isAddingNote = true
                 } label: {
-                    Label("Add Note", systemImage: "square.and.pencil")
+                    Label("Add Note", systemImage: "note.text.badge.plus")
                 }
+                .help("Add Note")
             }
             ToolbarItem(id: "event.delete") {
                 Button(role: .destructive) {
@@ -106,6 +116,7 @@ struct EventDetailView: View {
                 } label: {
                     Label("Delete Record", systemImage: "trash")
                 }
+                .help("Delete Record")
             }
         }
         .sheet(isPresented: $isAddingNote) {
@@ -131,12 +142,8 @@ struct EventDetailView: View {
             ResultTableEditor(table: table) { saved in
                 store.update { archive in
                     guard let index = archive.events.firstIndex(where: { $0.id == event.id }) else { return }
-                    if let existing = archive.events[index].tables.firstIndex(where: { $0.id == saved.id }) {
-                        archive.events[index].tables[existing] = saved
-                    } else {
-                        archive.events[index].tables.append(saved)
-                    }
-                    archive.events[index].updatedAt = .now
+                    // Lab tables are stored as observations; see `saveResultTable`.
+                    archive.events[index].saveResultTable(saved)
                 }
             }
         }
@@ -150,8 +157,7 @@ struct EventDetailView: View {
                     store.update { archive in
                         guard let index = archive.events.firstIndex(where: { $0.id == pending.eventID })
                         else { return }
-                        archive.events[index].tables.removeAll { $0.id == pending.table.id }
-                        archive.events[index].updatedAt = .now
+                        archive.events[index].removeResultTable(id: pending.table.id)
                     }
                 }
                 deletedTable = nil
@@ -179,16 +185,16 @@ struct EventDetailView: View {
             Button("Cancel", role: .cancel) { deletedNote = nil }
         }
         .confirmationDialog(
-            "Delete this event?",
+            "Delete this record?",
             isPresented: $isConfirmingDelete,
             titleVisibility: .visible
         ) {
-            Button("Delete Event", role: .destructive) {
+            Button("Delete Record", role: .destructive) {
                 store.deleteEvent(id: event.id)
                 router.path.removeLast()
             }
         } message: {
-            Text("The record and its notes will be removed. Its documents stay in the library and return to the Inbox unless another record uses them — nothing is deleted from disk.")
+            Text("Its notes and tables go with it. Its documents stay in the library.")
         }
     }
 
@@ -200,11 +206,17 @@ struct EventDetailView: View {
                 CategoryLabel(category: event.category)
                 if let specialty = event.specialty {
                     Text("·").foregroundStyle(Palette.tertiaryText)
-                    Text(specialty.title)
+                    Text(specialty.title.localized())
                         .font(.caption)
                         .foregroundStyle(Palette.secondaryText)
                 }
                 Spacer(minLength: 12)
+                if event.isDraft {
+                    DraftChip(source: event.source)
+                    Text(event.source.localizedTitle)
+                        .font(.caption)
+                        .foregroundStyle(Palette.secondaryText)
+                }
                 StatusLabel(status: event.status, forcesLabel: true)
             }
 
@@ -244,7 +256,7 @@ struct EventDetailView: View {
                     ForEach(Array(keys.enumerated()), id: \.element) { index, code in
                         GroupedRow(showsDivider: index < keys.count - 1) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(Locale.current.localizedString(forLanguageCode: code)?.capitalized ?? code.uppercased())
+                                Text(LanguageName.of(code))
                                     .font(.caption)
                                     .foregroundStyle(Palette.secondaryText)
                                 Text(event.translations[code] ?? "")
@@ -254,6 +266,8 @@ struct EventDetailView: View {
                         }
                     }
                 }
+                Button("Edit Translations…") { router.edit(eventID: event.id) }
+                    .buttonStyle(.link)
             }
         }
     }
@@ -271,11 +285,11 @@ struct EventDetailView: View {
                                     if let code = diagnosis.code {
                                         Text(code)
                                             .font(.caption.monospaced())
-                                            .foregroundStyle(Palette.tertiaryText)
+                                            .foregroundStyle(Palette.secondaryText)
                                     }
                                 }
                                 Spacer(minLength: 12)
-                                Chip(text: diagnosis.status.title, tint: diagnosis.status.color)
+                                Chip(text: diagnosis.status.title.localized(), tint: diagnosis.status.color)
                             }
                         }
                     }
@@ -302,13 +316,75 @@ struct EventDetailView: View {
                                 }
                                 Spacer(minLength: 12)
                                 if medication.isOngoing {
-                                    Chip(text: "Ongoing", tint: Palette.complete)
+                                    Chip("Ongoing", tint: Palette.complete)
                                 }
                             }
                         }
                     }
                 }
             }
+        }
+    }
+
+    /// What was ordered at this visit and what came of it; and, on a result,
+    /// which order it answers.
+    @ViewBuilder
+    private func orders(_ event: MedicalEvent) -> some View {
+        if !event.orders.isEmpty {
+            section("Ordered") {
+                GroupedRows {
+                    let owner = store.archive.focused(on: store.archive.ownerID(of: event))
+                    let items = owner.careItems().filter { $0.recordID == event.id }
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                        GroupedRow(showsDivider: index < items.count - 1) { orderRow(item) }
+                    }
+                }
+            }
+        }
+        let answered = event.answers.compactMap { store.archive.order(id: $0) }
+        if !answered.isEmpty {
+            section("Result of an Order") {
+                GroupedRows {
+                    ForEach(Array(answered.enumerated()), id: \.element.order.id) { index, found in
+                        GroupedRow(showsDivider: index < answered.count - 1) {
+                            Button { router.open(event: found.record.id) } label: {
+                                HStack(spacing: 10) {
+                                    Text(found.order.name)
+                                    Spacer(minLength: 12)
+                                    Text("\(found.record.title) · \(found.record.date.medium)")
+                                        .font(.caption)
+                                        .foregroundStyle(Palette.secondaryText)
+                                }
+                                .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func orderRow(_ item: CareItem) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: item.order.kind.symbol)
+                .foregroundStyle(Palette.secondaryText)
+                .frame(width: 16)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.order.name)
+                if let detail = [item.order.originalName, item.order.timing, item.order.repeatText?.lowercased(), item.order.notes]
+                    .compactMap(\.self).nilIfEmptyJoined {
+                    Text(detail).font(.caption).foregroundStyle(Palette.secondaryText)
+                }
+                ForEach(item.results) { result in
+                    Button("\(result.title) · \(result.date.medium)") { router.open(event: result.id) }
+                        .buttonStyle(.link)
+                        .font(.caption)
+                }
+            }
+            Spacer(minLength: 12)
+            OrderStateLabel(item: item)
+            OrderMenu(item: item)
         }
     }
 
@@ -334,7 +410,7 @@ struct EventDetailView: View {
     @ViewBuilder
     private func results(_ event: MedicalEvent) -> some View {
         VStack(alignment: .leading, spacing: Metrics.headerSpacing) {
-            SectionHeader(title: "Results") {
+            SectionHeader("Results") {
                 Button("Add Table") {
                     editedTable = ResultTable()
                     editedTableIsNew = true
@@ -343,17 +419,18 @@ struct EventDetailView: View {
                 .font(.subheadline)
             }
 
-            if event.tables.isEmpty {
+            let tables = event.resultTables
+            if tables.isEmpty {
                 GroupedRows {
                     GroupedRow(showsDivider: false) {
-                        Text("Type the numbers from the document here, in English — this is what a doctor will read.")
-                            .foregroundStyle(Palette.tertiaryText)
+                        Text("Numbers from the document, typed in English, for the doctor’s report.")
+                            .foregroundStyle(Palette.secondaryText)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
             } else {
                 VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
-                    ForEach(event.tables) { table in
+                    ForEach(tables) { table in
                         ResultTableView(table: table) {
                             editedTable = table
                             editedTableIsNew = false
@@ -412,7 +489,7 @@ struct EventDetailView: View {
     private func sharedUsage(of document: StoredDocument, excluding event: MedicalEvent) -> String? {
         let others = store.archive.events(using: document.id).filter { $0.id != event.id }
         guard !others.isEmpty else { return nil }
-        return "also in \(others.count) other \(others.count == 1 ? "record" : "records")"
+        return String(localized: "also in \(others.count) other records")
     }
 
     @ViewBuilder
@@ -453,7 +530,7 @@ struct EventDetailView: View {
         }
     }
 
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: LocalizedStringResource, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: Metrics.headerSpacing) {
             SectionHeader(title)
             content()
@@ -482,12 +559,10 @@ struct NoteCard: View {
     var onEdit: () -> Void
     var onDelete: () -> Void
 
-    @State private var isHovering = false
-
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(note.displayTitle)
+                Text(note.shownTitle)
                     .font(.headline)
                     .textSelection(.enabled)
 
@@ -497,16 +572,8 @@ struct NoteCard: View {
                     .buttonStyle(.link)
                     .font(.subheadline)
 
-                Button(action: onDelete) {
-                    Image(systemName: "trash")
-                        .imageScale(.small)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Palette.tertiaryText)
-                .help("Delete this note")
+                RowActionButton(symbol: "trash", help: "Delete this note", action: onDelete)
             }
-            .opacity(isHovering ? 1 : 0.55)
-            .animation(.easeOut(duration: 0.12), value: isHovering)
 
             if let rest = note.previewBelowTitle {
                 Text(rest)
@@ -517,17 +584,17 @@ struct NoteCard: View {
 
             Text(stamp)
                 .font(.caption)
-                .foregroundStyle(Palette.tertiaryText)
+                .foregroundStyle(Palette.secondaryText)
         }
         .cardSurface()
-        .onHover { isHovering = $0 }
     }
 
     /// Says when it was last touched once that stops being when it was written.
     private var stamp: String {
         let written = note.createdAt.formatted(date: .abbreviated, time: .shortened)
         guard note.updatedAt.timeIntervalSince(note.createdAt) > 60 else { return written }
-        return "\(written) · edited \(note.updatedAt.formatted(date: .abbreviated, time: .shortened))"
+        let edited = note.updatedAt.formatted(date: .abbreviated, time: .shortened)
+        return String(localized: "\(written) · edited \(edited)")
     }
 }
 
@@ -536,8 +603,10 @@ struct NoteCard: View {
 struct NoteComposer: View {
     @Environment(\.dismiss) private var dismiss
 
-    var title: String = "New Note"
+    var title: LocalizedStringResource = "New Note"
     @Binding var text: String
+    /// What the field opened with, so quitting knows whether anything is new.
+    var original = ""
     var onSave: () -> Void
 
     var body: some View {
@@ -568,6 +637,7 @@ struct NoteComposer: View {
         }
         .padding(20)
         .frame(width: 460)
+        .holdsUnsavedInput(text != original)
     }
 }
 
@@ -588,7 +658,7 @@ struct NoteEditor: View {
     }
 
     var body: some View {
-        NoteComposer(title: "Edit Note", text: $text) {
+        NoteComposer(title: "Edit Note", text: $text, original: note.body) {
             guard let body = text.nilIfEmpty, body != note.body else { return }
             var updated = note
             updated.body = body

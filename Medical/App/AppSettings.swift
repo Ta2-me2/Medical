@@ -20,7 +20,7 @@ final class AppSettings {
 
         var id: String { rawValue }
 
-        var title: String {
+        var title: LocalizedStringResource {
             switch self {
             case .system: "System"
             case .light: "Light"
@@ -45,10 +45,10 @@ final class AppSettings {
 
         var id: String { rawValue }
 
-        var title: String {
+        var title: LocalizedStringResource {
             switch self {
-            case .light: "Light"
-            case .dark: "Dark"
+            case .light: "Light Icon"
+            case .dark: "Dark Icon"
             }
         }
 

@@ -34,7 +34,7 @@ struct AboutView: View {
                         .monospacedDigit()
                 }
 
-                Text("A personal medical archive. Every document you own, in one folder you own — plain files and readable JSON, on this Mac and nowhere else.")
+                Text("A personal medical archive in one folder on this Mac: your original files and a readable JSON file. No account, no server.")
                     .font(.callout)
                     .foregroundStyle(Palette.secondaryText)
                     .multilineTextAlignment(.center)
@@ -75,6 +75,6 @@ struct AboutView: View {
     /// Read from the bundle rather than written here, so the number in the
     /// window and the number in the build cannot drift apart.
     private static var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0.0"
     }
 }

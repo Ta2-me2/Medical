@@ -60,7 +60,7 @@ check("the same file serves two records", archive.events(using: scan.id).count =
 check("each record cites its own pages",
       Set(archive.citations(of: scan.id).map(\.pages.storedText)) == ["15-17", "20-22"])
 check("and is stored only once", archive.documents.count == 1)
-check("the record reads 'used in 2'", archive.record(for: scan).usageDescription == "Used in 2 medical records")
+check("the document is used in 2 records", archive.record(for: scan).usageCount == 2)
 
 archive.removeEvent(id: followUp.id)
 check("dropping one record leaves it used", archive.status(of: scan) == .used)
@@ -244,7 +244,7 @@ let paperwork = document("insurance.pdf")
 withArchived.addDocuments([paperwork])
 withArchived.setArchived(true, forDocument: paperwork.id)
 check("archived documents leave the inbox", withArchived.inboxCount == 0)
-check("archived documents have their own list", withArchived.archivedDocuments.count == 1)
+check("archived documents have their own list", withArchived.documentStatusCounts[.archived] == 1)
 check("archived documents stay in the library", withArchived.allDocuments.count == 1)
 check("and stay findable by search",
       SearchService.search("insurance", in: withArchived).documents.count == 1)
@@ -468,9 +468,21 @@ check("a one-column table is never emptied", single.droppingEmptyColumns().colum
 checkLibraryLocation()
 await checkLibraryDirectory()
 await checkLibraryRestore()
-checkReportSections()
-checkFirstAidKit()
+checkDoctorReport()
+checkKeptData()
 checkDocumentUsage()
+await checkLibraryOverride()
+await checkFormatThree()
+await checkMCPServer()
+await checkAssistantChanges()
+await checkReview()
+checkFamily()
+await checkLabs()
+await checkIncoming()
+await checkDemoArchive()
+checkOrders()
+checkDigest()
+await checkConnections()
 
 // The checks that move libraries around write `libraryFolderPath` through
 // UserDefaults, as the application does. The domain is removed by this process,

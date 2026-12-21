@@ -21,15 +21,6 @@ nonisolated struct StoredDocument: Identifiable, Hashable, Codable, Sendable {
 
         var id: String { rawValue }
 
-        var title: String {
-            switch self {
-            case .pdf: "PDF"
-            case .image: "Image"
-            case .scan: "Scan"
-            case .other: "File"
-            }
-        }
-
         var symbol: String {
             switch self {
             case .pdf: "text.document"
@@ -78,6 +69,11 @@ nonisolated struct StoredDocument: Identifiable, Hashable, Codable, Sendable {
     /// Set aside by hand. See `DocumentStatus`.
     var isArchived: Bool = false
 
+    /// Whose document this is: ids from `Archive.people`. Usually one; a scan
+    /// with two people on it belongs to both. Empty only until `Archive` files
+    /// it, or for a scan whose owner is not known yet.
+    var personIDs: [UUID] = []
+
     init(
         id: UUID = UUID(),
         originalFilename: String,
@@ -88,7 +84,8 @@ nonisolated struct StoredDocument: Identifiable, Hashable, Codable, Sendable {
         pageCount: Int? = nil,
         importedAt: Date = .now,
         title: String? = nil,
-        isArchived: Bool = false
+        isArchived: Bool = false,
+        personIDs: [UUID] = []
     ) {
         self.id = id
         self.originalFilename = originalFilename
@@ -100,6 +97,7 @@ nonisolated struct StoredDocument: Identifiable, Hashable, Codable, Sendable {
         self.importedAt = importedAt
         self.title = title
         self.isArchived = isArchived
+        self.personIDs = personIDs
     }
 
     // MARK: - Derived
@@ -112,18 +110,11 @@ nonisolated struct StoredDocument: Identifiable, Hashable, Codable, Sendable {
         Int64(byteSize).formatted(.byteCount(style: .file))
     }
 
-    /// `12 pages`, or nothing at all when the count is unknown. Never `0 pages`:
-    /// an unknown count and an empty document are different facts.
-    var formattedPageCount: String? {
-        guard let pageCount, pageCount > 0 else { return nil }
-        return "\(pageCount) \(pageCount == 1 ? "page" : "pages")"
-    }
-
     // MARK: - Tolerant decoding
 
     private enum CodingKeys: String, CodingKey {
         case id, originalFilename, relativePath, contentHash, byteSize
-        case kind, pageCount, importedAt, title, isArchived
+        case kind, pageCount, importedAt, title, isArchived, personIDs
     }
 
     init(from decoder: any Decoder) throws {
@@ -138,5 +129,6 @@ nonisolated struct StoredDocument: Identifiable, Hashable, Codable, Sendable {
         importedAt = c.value(.importedAt, or: .now)
         title = c.value(.title)
         isArchived = c.value(.isArchived, or: false)
+        personIDs = c.value(.personIDs, or: [])
     }
 }

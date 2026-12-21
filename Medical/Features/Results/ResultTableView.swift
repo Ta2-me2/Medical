@@ -14,8 +14,6 @@ struct ResultTableView: View {
     var onEdit: (() -> Void)?
     var onDelete: (() -> Void)?
 
-    @State private var isHovering = false
-
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if table.title.nilIfEmpty != nil || onEdit != nil {
@@ -33,19 +31,9 @@ struct ResultTableView: View {
                             .font(.subheadline)
                     }
                     if let onDelete {
-                        Button {
-                            onDelete()
-                        } label: {
-                            Image(systemName: "trash")
-                                .imageScale(.small)
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Palette.tertiaryText)
-                        .help("Delete this table")
+                        RowActionButton(symbol: "trash", help: "Delete this table", action: onDelete)
                     }
                 }
-                .opacity(onEdit == nil || isHovering ? 1 : 0.55)
-                .animation(.easeOut(duration: 0.12), value: isHovering)
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -82,7 +70,6 @@ struct ResultTableView: View {
                     .foregroundStyle(Palette.secondaryText)
             }
         }
-        .onHover { isHovering = $0 }
     }
 
     private func cell(
@@ -93,7 +80,7 @@ struct ResultTableView: View {
     ) -> some View {
         Text(text.nilIfEmpty ?? "—")
             .font(isHeader ? .caption.weight(.semibold) : .callout)
-            .foregroundStyle(foreground(isHeader: isHeader, isAbnormal: isAbnormal, isFirst: isFirst))
+            .foregroundStyle(foreground(isHeader: isHeader))
             .monospacedDigit()
             .textSelection(.enabled)
             .frame(minWidth: 96, alignment: .leading)
@@ -108,15 +95,14 @@ struct ResultTableView: View {
             }
     }
 
-    private func foreground(isHeader: Bool, isAbnormal: Bool, isFirst: Bool) -> Color {
+    private func foreground(isHeader: Bool) -> Color {
         if isHeader { return Palette.secondaryText }
-        if isAbnormal { return Palette.critical }
-        return isFirst ? Palette.primaryText : Palette.primaryText
+        return Palette.primaryText
     }
 
     private func background(isHeader: Bool, isAbnormal: Bool) -> Color {
         if isHeader { return Palette.subtleFill.opacity(0.6) }
-        if isAbnormal { return Palette.critical.opacity(0.06) }
+        if isAbnormal { return Palette.warning.opacity(0.14) }
         return .clear
     }
 }

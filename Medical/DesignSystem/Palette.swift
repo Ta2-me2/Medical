@@ -39,6 +39,7 @@ enum Palette {
 
     static let primaryText = Color.primary
     static let secondaryText = Color.secondary
+    /// For symbols and separators only, never for words: 1.9 : 1 on white.
     static let tertiaryText = Color(nsColor: .tertiaryLabelColor)
 }
 

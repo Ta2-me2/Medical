@@ -31,6 +31,11 @@ struct EventCard: View {
 
                     Spacer(minLength: 0)
 
+                    if event.isDraft {
+                        // Not checked yet: an assistant read it, or it is unfinished.
+                        DraftChip(source: event.source)
+                    }
+
                     StatusLabel(status: event.status)
                 }
 
@@ -86,7 +91,7 @@ struct EventCard: View {
             if event.date.precision == .day {
                 Text(event.date.date.formatted(.dateTime.weekday(.abbreviated)))
                     .font(.caption)
-                    .foregroundStyle(Palette.tertiaryText)
+                    .foregroundStyle(Palette.secondaryText)
             }
 
             Image(systemName: event.category.symbol)
@@ -95,9 +100,9 @@ struct EventCard: View {
                 .frame(height: 26)
                 .padding(.top, 10)
 
-            Text(event.category.title)
+            Text(event.category.localizedTitle)
                 .font(.caption2)
-                .foregroundStyle(Palette.tertiaryText)
+                .foregroundStyle(Palette.secondaryText)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)

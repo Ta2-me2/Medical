@@ -27,7 +27,7 @@ struct VaccinationCard: View {
                 if showsDate {
                     Text(date.medium)
                         .font(.caption)
-                        .foregroundStyle(Palette.tertiaryText)
+                        .foregroundStyle(Palette.secondaryText)
                         .monospacedDigit()
                 }
             }
@@ -38,7 +38,7 @@ struct VaccinationCard: View {
                 // can be compared at a glance. Every value is labelled: a bare
                 // "2" beside a vaccine name is not a dose, it is a riddle.
                 Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 4) {
-                    ForEach(facts, id: \.label) { fact in
+                    ForEach(facts, id: \.label.key) { fact in
                         GridRow {
                             Text(fact.label)
                                 .foregroundStyle(Palette.secondaryText)
@@ -51,7 +51,7 @@ struct VaccinationCard: View {
                 .font(.caption)
             }
 
-            if let repeats = vaccination.booster?.description {
+            if let repeats = vaccination.booster?.localizedText {
                 HStack(spacing: 5) {
                     Image(systemName: "clock")
                         .imageScale(.small)
@@ -70,8 +70,8 @@ struct VaccinationCard: View {
         .cardSurface()
     }
 
-    private var details: [(label: String, value: String)] {
-        var rows: [(String, String)] = []
+    private var details: [(label: LocalizedStringResource, value: String)] {
+        var rows: [(LocalizedStringResource, String)] = []
 
         // Only when the heading is not already the vaccine's name.
         if vaccination.name.caseInsensitiveCompare(heading) != .orderedSame,

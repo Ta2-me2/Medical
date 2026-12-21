@@ -42,7 +42,9 @@ nonisolated struct InclusionFilter<Option: Hashable & Sendable>: Sendable {
 /// Plain toggles, so several can be on at once, and one row that puts everything
 /// back. No modifier keys to discover.
 struct FilterSection<Option: Hashable & Identifiable & Sendable>: View {
-    let title: String
+    let title: LocalizedStringResource
+    /// The row that clears the filter: "All Categories".
+    let allTitle: LocalizedStringResource
     let options: [Option]
     let label: (Option) -> String
     var symbol: ((Option) -> String)?
@@ -53,10 +55,7 @@ struct FilterSection<Option: Hashable & Identifiable & Sendable>: View {
             Button {
                 filter.clear()
             } label: {
-                Label(
-                    "All \(title)",
-                    systemImage: filter.isFiltering ? "" : "checkmark"
-                )
+                Label(allTitle, systemImage: filter.isFiltering ? "" : "checkmark")
             }
 
             Divider()

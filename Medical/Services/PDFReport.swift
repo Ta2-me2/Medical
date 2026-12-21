@@ -1,6 +1,7 @@
 import AppKit
 import CoreText
 import Foundation
+import ImageIO
 
 /// Renders a paginated PDF from a list of blocks.
 ///
@@ -15,52 +16,13 @@ import Foundation
 /// next page — tables repeat their header when they break.
 nonisolated enum PDFReport {
 
-    enum Block {
-        case text(String, TextStyle)
-        case table(ResultTable)
-        /// Label-and-value lines for one record.
-        case fields([Field])
-        case rule
-        case space(CGFloat)
-        case pageBreak
-
-        static func title(_ text: String) -> Block { .text(text, .title) }
-        static func heading(_ text: String) -> Block { .text(text, .heading) }
-        static func subheading(_ text: String) -> Block { .text(text, .subheading) }
-        static func body(_ text: String) -> Block { .text(text, .body) }
-        static func caption(_ text: String) -> Block { .text(text, .caption) }
-
-        /// Drops anything with no value, so a record only shows what it knows.
-        static func fields(_ pairs: [(String, String?)]) -> Block {
-            .fields(pairs.compactMap { label, value in
-                value?.nilIfEmpty.map { Field(label: label, value: $0) }
-            })
-        }
-    }
-
-    /// One line of a record's details.
-    ///
-    /// Deliberately not a table: records hold different things, and a table
-    /// forces every row under one header. Nine columns of which six are empty
-    /// is how a report becomes unreadable. Labelled lines carry exactly what a
-    /// record has and nothing else, and two records with different fields still
-    /// look like the same document.
-    struct Field {
-        var label: String
-        var value: String
-    }
-
-    enum TextStyle {
-        case title
-        case heading
-        case subheading
-        case body
-        case caption
-    }
+    typealias Block = ReportBlock
+    typealias Field = ReportField
+    typealias TextStyle = ReportTextStyle
 
     // A4 at 72 dpi, with margins wide enough to stay readable when printed.
     private static let pageSize = CGSize(width: 595, height: 842)
-    private static let margin: CGFloat = 56
+    private static let margin: CGFloat = 48
     private static let footerHeight: CGFloat = 34
 
     private static var contentWidth: CGFloat { pageSize.width - margin * 2 }
@@ -69,23 +31,64 @@ nonisolated enum PDFReport {
 
     // MARK: - Entry point
 
-    static func render(_ blocks: [Block], title: String, to url: URL) throws {
+    /// A page of an original, drawn whole after the report's own pages.
+    struct Appendix: Sendable {
+        var caption: String
+        var url: URL
+        /// One-based, as everywhere.
+        var page: Int
+    }
+
+    /// `footer` gets the page and how many there are.
+    @discardableResult
+    static func render(
+        _ blocks: [Block], title: String, appendix: [Appendix] = [],
+        footer: @escaping (Int, Int) -> String = { page, _ in "Medical  ·  page \(page)" }, to url: URL
+    ) throws -> Int {
+        // Laid out twice: "page 3 of 12" is only known at the end.
+        let own = try pageCount(of: blocks)
         var mediaBox = CGRect(origin: .zero, size: pageSize)
+        let total = own + appendix.count
+
         let info: [CFString: Any] = [
             kCGPDFContextTitle: title,
             kCGPDFContextCreator: "Medical",
         ]
-
         guard let context = CGContext(url as CFURL, mediaBox: &mediaBox, info as CFDictionary) else {
             throw ArchiveError.importFailed("Could not create the PDF context.")
         }
+        draw(blocks, in: context) { footer($0, total) }
+        for (index, original) in appendix.enumerated() {
+            context.beginPDFPage(nil)
+            draw(original, in: context)
+            drawFooter(footer(own + index + 1, total), in: context)
+            context.endPDFPage()
+        }
+        context.closePDF()
+        return own
+    }
 
-        var layout = Layout(context: context)
+    /// How many pages the blocks take.
+    static func pageCount(of blocks: [Block]) throws -> Int {
+        var mediaBox = CGRect(origin: .zero, size: pageSize)
+        guard let consumer = CGDataConsumer(data: NSMutableData()),
+              let context = CGContext(consumer: consumer, mediaBox: &mediaBox, nil)
+        else { throw ArchiveError.importFailed("Could not create the PDF context.") }
+        let count = draw(blocks, in: context) { _ in "" }
+        context.closePDF()
+        return count
+    }
+
+    /// Returns how many pages it took.
+    @discardableResult
+    private static func draw(_ blocks: [Block], in context: CGContext, footer: @escaping (Int) -> String) -> Int {
+        var layout = Layout(context: context, footer: footer)
         layout.beginPage()
-
-        for block in blocks {
+        for (index, block) in blocks.enumerated() {
             switch block {
             case .text(let string, let style):
+                // A heading stays with what it heads.
+                if style == .heading || style == .subheading, index + 1 < blocks.count { layout.keepTogether(style) }
                 layout.draw(text: string, style: style)
             case .table(let table):
                 layout.draw(table: table)
@@ -99,9 +102,101 @@ nonisolated enum PDFReport {
                 layout.newPage()
             }
         }
-
         layout.endPage()
-        context.closePDF()
+        return layout.pageNumber
+    }
+
+    /// The original page, scaled to fit under its caption. A PDF page is drawn
+    /// as it is, so its text stays text; a photo as a JPEG of a printable size.
+    private static func draw(_ original: Appendix, in context: CGContext) {
+        let caption = NSAttributedString(string: original.caption, attributes: attributes(for: .caption))
+        context.textPosition = CGPoint(x: margin, y: contentTop + 12)
+        CTLineDraw(CTLineCreateWithAttributedString(caption), context)
+
+        let area = CGRect(x: margin, y: contentBottom, width: contentWidth, height: contentTop - contentBottom)
+        func fit(_ size: CGSize) -> CGRect {
+            let scale = min(area.width / size.width, area.height / size.height)
+            let fitted = CGSize(width: size.width * scale, height: size.height * scale)
+            return CGRect(x: area.midX - fitted.width / 2, y: area.maxY - fitted.height, width: fitted.width, height: fitted.height)
+        }
+
+        if let page = CGPDFDocument(original.url as CFURL)?.page(at: original.page) {
+            let box = page.getBoxRect(.cropBox)
+            guard box.width > 0, box.height > 0 else { return }
+            let angle = ((page.rotationAngle % 360) + 360) % 360
+            let size = angle % 180 == 90 ? CGSize(width: box.height, height: box.width) : box.size
+            let target = fit(size)
+            if isHeavy(original, pages: page.document?.numberOfPages ?? 1) {
+                // A scanner's full resolution makes a file no mail takes.
+                let scale = 2000 / max(size.width, size.height)
+                if let bitmap = CGContext(
+                    data: nil, width: Int(size.width * scale), height: Int(size.height * scale), bitsPerComponent: 8, bytesPerRow: 0,
+                    space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+                ) {
+                    let whole = CGRect(x: 0, y: 0, width: bitmap.width, height: bitmap.height)
+                    bitmap.setFillColor(CGColor(gray: 1, alpha: 1))
+                    bitmap.fill(whole)
+                    bitmap.interpolationQuality = .high
+                    draw(page, box: box, angle: angle, size: size, to: whole, in: bitmap)
+                    if let image = bitmap.makeImage() {
+                        context.draw(jpeg(image), in: target)
+                        return
+                    }
+                }
+            }
+            draw(page, box: box, angle: angle, size: size, to: target, in: context)
+        } else if let image = photo(original) {
+            context.draw(image, in: fit(CGSize(width: image.width, height: image.height)))
+        }
+    }
+
+    private static func draw(_ page: CGPDFPage, box: CGRect, angle: Int32, size: CGSize, to target: CGRect, in context: CGContext) {
+        context.saveGState()
+        context.translateBy(x: target.minX, y: target.minY)
+        context.scaleBy(x: target.width / size.width, y: target.height / size.height)
+        switch angle {
+        case 90:
+            context.translateBy(x: 0, y: size.height)
+            context.rotate(by: -.pi / 2)
+        case 180:
+            context.translateBy(x: size.width, y: size.height)
+            context.rotate(by: .pi)
+        case 270:
+            context.translateBy(x: size.width, y: 0)
+            context.rotate(by: .pi / 2)
+        default: break
+        }
+        context.translateBy(x: -box.minX, y: -box.minY)
+        context.clip(to: box)
+        context.drawPDFPage(page)
+        context.restoreGState()
+    }
+
+    /// More than half a megabyte a page is a scan at full resolution.
+    private static func isHeavy(_ original: Appendix, pages: Int) -> Bool {
+        let bytes = (try? original.url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+        return bytes / max(pages, 1) > 500_000
+    }
+
+    private static func photo(_ original: Appendix) -> CGImage? {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 2000,
+        ]
+        guard let source = CGImageSourceCreateWithURL(original.url as CFURL, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, original.page - 1, options as CFDictionary)
+        else { return nil }
+        return jpeg(image)
+    }
+
+    /// Through JPEG, or the PDF would carry every pixel uncompressed.
+    private static func jpeg(_ image: CGImage) -> CGImage {
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil) else { return image }
+        CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.6] as CFDictionary)
+        guard CGImageDestinationFinalize(destination), let provider = CGDataProvider(data: data) else { return image }
+        return CGImage(jpegDataProviderSource: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent) ?? image
     }
 
     // MARK: - Layout
@@ -110,14 +205,16 @@ nonisolated enum PDFReport {
     /// of room.
     private struct Layout {
         let context: CGContext
+        let footer: (Int) -> String
 
         /// Distance from the top of the content area to where the next block goes.
         private var cursor: CGFloat = 0
-        private var pageNumber = 0
+        private(set) var pageNumber = 0
         private var isPageOpen = false
 
-        init(context: CGContext) {
+        init(context: CGContext, footer: @escaping (Int) -> String) {
             self.context = context
+            self.footer = footer
         }
 
         private var remainingHeight: CGFloat {
@@ -134,7 +231,7 @@ nonisolated enum PDFReport {
 
         mutating func endPage() {
             guard isPageOpen else { return }
-            PDFReport.drawFooter(pageNumber: pageNumber, in: context)
+            PDFReport.drawFooter(footer(pageNumber), in: context)
             context.endPDFPage()
             isPageOpen = false
         }
@@ -152,6 +249,12 @@ nonisolated enum PDFReport {
             }
         }
 
+        /// Starts a new page when a heading would be left at the foot of this
+        /// one without anything under it.
+        mutating func keepTogether(_ style: TextStyle) {
+            if cursor > 0, remainingHeight < (style == .heading ? 110 : 80) { newPage() }
+        }
+
         /// Converts a distance from the content top into a PDF y coordinate.
         private func y(at offset: CGFloat) -> CGFloat {
             PDFReport.contentTop - offset
@@ -160,9 +263,8 @@ nonisolated enum PDFReport {
         // MARK: Text
 
         mutating func draw(text: String, style: TextStyle) {
-            let attributed = NSAttributedString(
-                string: text,
-                attributes: PDFReport.attributes(for: style)
+            let attributed = PDFReport.attributed(
+                text, PDFReport.attributes(for: style), sameLine: style == .heading || style == .subheading
             )
             let spacingBefore = PDFReport.spacingBefore(style)
             let spacingAfter = PDFReport.spacingAfter(style)
@@ -235,6 +337,15 @@ nonisolated enum PDFReport {
             let columns = table.columns.isEmpty ? ["Value"] : table.columns
             let widths = PDFReport.columnWidths(for: table, columns: columns)
 
+            // The title, the header and the first row stay together; a row too
+            // tall for that breaks on its own below.
+            let headerHeight = PDFReport.rowHeight(cells: columns, widths: widths, style: .tableHeader)
+            let firstRow = table.rows.first.map {
+                PDFReport.rowHeight(cells: PDFReport.padded($0.cells, to: columns.count), widths: widths, style: .tableCell)
+            } ?? 0
+            let opening = headerHeight + min(firstRow, 200) + (table.title.nilIfEmpty == nil ? 0 : 44)
+            if cursor > 0, remainingHeight < opening { newPage() }
+
             if let heading = table.title.nilIfEmpty {
                 draw(text: heading, style: .subheading)
             }
@@ -243,10 +354,6 @@ nonisolated enum PDFReport {
             var needsHeader = true
 
             repeat {
-                let headerHeight = PDFReport.rowHeight(
-                    cells: columns, widths: widths, style: .tableHeader
-                )
-
                 // A header stranded at the bottom of a page helps nobody.
                 if needsHeader, remainingHeight < headerHeight + 26 { newPage() }
 
@@ -259,6 +366,18 @@ nonisolated enum PDFReport {
                     let row = table.rows[rowIndex]
                     let cells = PDFReport.padded(row.cells, to: columns.count)
                     let height = PDFReport.rowHeight(cells: cells, widths: widths, style: .tableCell)
+
+                    // Taller than a page: no row can hold it, so it is
+                    // written out as lines, which can break.
+                    if height > PDFReport.contentTop - PDFReport.contentBottom - headerHeight {
+                        for (column, cell) in zip(columns, cells) where cell.nilIfEmpty != nil {
+                            draw(text: Bilingual.join([column, cell], separator: ": "), style: .body)
+                        }
+                        rowIndex += 1
+                        needsHeader = rowIndex < table.rows.count
+                        if needsHeader { break }
+                        continue
+                    }
 
                     if height > remainingHeight {
                         newPage()
@@ -462,13 +581,22 @@ nonisolated enum PDFReport {
     /// The width of the longest unbreakable run in the text.
     private static func longestWordWidth(_ text: String, style: CellStyle) -> CGFloat {
         text
-            .split(whereSeparator: { $0.isWhitespace || $0.isNewline })
+            .split(whereSeparator: { $0.isWhitespace || $0.isNewline || $0 == Bilingual.mark })
             .reduce(0) { max($0, measuredWidth(String($1), style: style)) }
     }
 
     private static func measuredWidth(_ text: String, style: CellStyle) -> CGFloat {
-        let attributed = NSAttributedString(string: text, attributes: cellAttributes(style))
-        return min(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(attributed), nil, nil, nil), 260)
+        // The widest of its lines: a second language is a line of its own.
+        let attributed = attributed(text, cellAttributes(style))
+        let lines = attributed.string.split(separator: "\n", omittingEmptySubsequences: false)
+        var start = 0, widest: CGFloat = 0
+        for line in lines {
+            let length = line.utf16.count
+            let piece = attributed.attributedSubstring(from: NSRange(location: start, length: length))
+            widest = max(widest, CTLineGetTypographicBounds(CTLineCreateWithAttributedString(piece), nil, nil, nil))
+            start += length + 1
+        }
+        return min(widest, 260)
     }
 
     fileprivate static func padded(_ cells: [String], to count: Int) -> [String] {
@@ -481,7 +609,7 @@ nonisolated enum PDFReport {
     fileprivate static func rowHeight(cells: [String], widths: [CGFloat], style: CellStyle) -> CGFloat {
         var height: CGFloat = 0
         for (index, cell) in cells.enumerated() where widths.indices.contains(index) {
-            let attributed = NSAttributedString(string: cell, attributes: cellAttributes(style))
+            let attributed = attributed(cell, cellAttributes(style))
             let framesetter = CTFramesetterCreateWithAttributedString(attributed)
             height = max(height, self.height(
                 of: framesetter,
@@ -498,7 +626,7 @@ nonisolated enum PDFReport {
         style: CellStyle,
         context: CGContext
     ) {
-        let attributed = NSAttributedString(string: text, attributes: cellAttributes(style))
+        let attributed = attributed(text, cellAttributes(style))
         let framesetter = CTFramesetterCreateWithAttributedString(attributed)
         let used = height(
             of: framesetter,
@@ -542,6 +670,24 @@ nonisolated enum PDFReport {
                 .foregroundColor: NSColor(white: 0.42, alpha: 1),
             ]
         }
+    }
+
+    // MARK: - Two languages
+
+    /// The doctor's language as styled, then the English smaller and grey: on
+    /// the same line after a heading, on its own under anything else.
+    fileprivate static func attributed(
+        _ text: String, _ attributes: [NSAttributedString.Key: Any], sameLine: Bool = false
+    ) -> NSAttributedString {
+        let (first, second) = Bilingual.split(text)
+        guard let second else { return NSAttributedString(string: first, attributes: attributes) }
+        let result = NSMutableAttributedString(string: first + (sameLine ? "   " : "\n"), attributes: attributes)
+        var quiet = attributes
+        let size = (attributes[.font] as? NSFont)?.pointSize ?? 10
+        quiet[.font] = NSFont.systemFont(ofSize: max(size * 0.84, 7.5))
+        quiet[.foregroundColor] = NSColor(white: 0.36, alpha: 1)
+        result.append(NSAttributedString(string: second, attributes: quiet))
+        return result
     }
 
     // MARK: - Measurement
@@ -619,15 +765,14 @@ nonisolated enum PDFReport {
         }
     }
 
-    private static func drawFooter(pageNumber: Int, in context: CGContext) {
-        let text = NSAttributedString(
-            string: "Medical  ·  page \(pageNumber)",
+    private static func drawFooter(_ text: String, in context: CGContext) {
+        let line = CTLineCreateWithAttributedString(NSAttributedString(
+            string: text,
             attributes: [
                 .font: NSFont.systemFont(ofSize: 8),
-                .foregroundColor: NSColor.gray,
+                .foregroundColor: NSColor(white: 0.36, alpha: 1),
             ]
-        )
-        let line = CTLineCreateWithAttributedString(text)
+        ))
         context.textPosition = CGPoint(x: margin, y: margin)
         CTLineDraw(line, context)
     }

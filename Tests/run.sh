@@ -4,13 +4,38 @@
 # building or launching the app.
 set -e
 cd "$(dirname "$0")"
+
+# The server's sources without its entry point: the checks have their own.
+mcp_sources=(../MedicalMCP/*.swift)
+mcp_sources=(${mcp_sources:#*/main.swift})
+
+# The medical-mcp target takes the model from the app's folder file by file
+# (project.pbxproj, "Exceptions for Medical folder in medical-mcp target").
+# A model file missing from that list builds here and fails in Xcode.
+for file in ../Medical/Model/*.swift; do
+  if ! grep -q "\"Model/${file:t}\"," ../Medical.xcodeproj/project.pbxproj; then
+    print -u2 "Model/${file:t} is not in the medical-mcp target: add it to the exceptions in project.pbxproj."
+    exit 1
+  fi
+done
+# The catalog by itself: every text has its Russian (DECISIONS п. 22).
+../Scripts/check-strings.py --catalog-only
+
 swiftc -swift-version 6 -default-isolation MainActor -O \
   ../Medical/Model/*.swift ../Medical/Features/Search/SearchService.swift \
   ../Medical/Persistence/*.swift \
   ../Medical/Services/LibraryBackup.swift ../Medical/Services/LibraryDirectory.swift \
-  ../Medical/Services/PDFReport.swift ../Medical/Services/DoctorReport.swift \
-  LibraryLocation.swift LibraryChoosing.swift LibraryRestore.swift ReportSections.swift \
-  FirstAidKit.swift DocumentUsage.swift main.swift -o /tmp/medicalid-modelchecks
+  ../Medical/Services/AssistantConnection.swift ../Medical/Services/PDFReport.swift ../Medical/Services/DoctorReport.swift ../Medical/Services/DemoArchive.swift \
+  LibraryLocation.swift LibraryChoosing.swift LibraryRestore.swift ReportChecks.swift \
+  KeptData.swift DemoChecks.swift DocumentUsage.swift LibraryOverride.swift FormatThree.swift \
+  ${mcp_sources} MCPServerChecks.swift AssistantChanges.swift ReviewChecks.swift FamilyChecks.swift LabChecks.swift IncomingChecks.swift OrderChecks.swift DigestChecks.swift ConnectionChecks.swift main.swift -o /tmp/medicalid-modelchecks
+
+# The MCP server on its own, built as Xcode builds the medical-mcp target, so
+# the checks can talk to the real executable over a pipe.
+swiftc -swift-version 6 -default-isolation MainActor -O \
+  ../Medical/Model/*.swift ../Medical/Persistence/ArchiveLocation.swift \
+  ../Medical/Persistence/AssistantQueue.swift ../MedicalMCP/*.swift \
+  -o /tmp/medicalid-mcp
 
 # The library-location checks move folders around, so they are given a home
 # directory of their own to move them in. Nothing here can reach the real one.
@@ -32,4 +57,4 @@ cleanup() {
 }
 trap cleanup EXIT
 
-CFFIXED_USER_HOME="$STUB_HOME" /tmp/medicalid-modelchecks
+CFFIXED_USER_HOME="$STUB_HOME" MEDICAL_MCP_BINARY=/tmp/medicalid-mcp /tmp/medicalid-modelchecks

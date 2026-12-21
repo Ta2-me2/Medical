@@ -14,7 +14,6 @@ nonisolated extension String {
 
 nonisolated extension Optional where Wrapped == String {
     var nilIfEmpty: String? { self?.nilIfEmpty }
-    var orEmpty: String { self ?? "" }
 }
 
 nonisolated extension Array where Element == String {

@@ -64,6 +64,18 @@ actor FileArchivePersistence: ArchivePersistence {
             throw ArchiveError.corruptArchive(error.localizedDescription)
         }
 
+        // An older format is converted as it is read. Keep the file as it was
+        // first, so the conversion can always be undone by hand.
+        if let version = Archive.formatVersion(of: data), version < Archive.currentFormatVersion {
+            do {
+                try keepCopyBeforeUpgrade(data, fromFormat: version)
+            } catch {
+                throw ArchiveError.libraryUnavailable(
+                    String(localized: "A copy of the archive could not be kept before converting it to the new format. \(error.localizedDescription)")
+                )
+            }
+        }
+
         do {
             return try decoder.decode(Archive.self, from: data)
         } catch {
@@ -114,6 +126,23 @@ actor FileArchivePersistence: ArchivePersistence {
         try fileManager.copyItem(at: archiveURL, to: destination)
     }
 
+    /// `Snapshots/format-2-before-upgrade-<stamp>.json`, the file exactly as it
+    /// was before format 3 read it.
+    ///
+    /// Kept for good: pruning only counts the `archive-` snapshots. Opening the
+    /// library again before anything is saved would convert the same file
+    /// again, so an identical copy is not written twice.
+    private func keepCopyBeforeUpgrade(_ data: Data, fromFormat version: Int) throws {
+        try fileManager.createDirectory(at: snapshotsURL, withIntermediateDirectories: true)
+        let prefix = "format-\(version)-before-upgrade-"
+        let existing = (try? fileManager.contentsOfDirectory(at: snapshotsURL, includingPropertiesForKeys: nil)) ?? []
+        for copy in existing where copy.lastPathComponent.hasPrefix(prefix) {
+            if (try? Data(contentsOf: copy)) == data { return }
+        }
+        let destination = snapshotsURL.appending(path: "\(prefix)\(Self.snapshotStamp(for: .now)).json")
+        try data.write(to: destination, options: .withoutOverwriting)
+    }
+
     private func pruneSnapshots() throws {
         let contents = (try? fileManager.contentsOfDirectory(
             at: snapshotsURL,
@@ -121,7 +150,9 @@ actor FileArchivePersistence: ArchivePersistence {
         )) ?? []
 
         let sorted = contents
-            .filter { $0.pathExtension == "json" }
+            // Only the rolling snapshots: the copy kept before a format upgrade
+            // is not one of them.
+            .filter { $0.pathExtension == "json" && $0.lastPathComponent.hasPrefix("archive-") }
             .sorted { $0.lastPathComponent > $1.lastPathComponent }
 
         for stale in sorted.dropFirst(ArchiveLocation.snapshotLimit) {
