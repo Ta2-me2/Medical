@@ -19,3 +19,14 @@ xcuserdata/
 # Release artefacts
 dist/
 *.dmg
+
+# Promo video project: dependencies, renders and the source recording
+promo/node_modules/
+promo/out/
+promo/public/footage/
+
+# Personal notes, kept local only.
+docs/IDEA.md
+
+# Third-party music for the promo: licensed for use, not for redistribution as a file.
+promo/public/music/
